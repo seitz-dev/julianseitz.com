@@ -1,70 +1,50 @@
 <template>
-  <main class="flex flex-col gap-8 min-h-svh pt-32 select-none relative isolate overflow-hidden bg-neutral-900">
-    <ClientOnly>
-      <div id="main-section" class="hero-bg-filter absolute inset-0 pointer-events-none" aria-hidden="true" />
-    </ClientOnly>
+  <section aria-labelledby="hero-title" class="hero relative isolate overflow-hidden bg-neutral-900">
+    <div id="main-section" class="hero-bg-filter absolute inset-0 pointer-events-none" aria-hidden="true" />
     
-    <div class="flex justify-center items-center p-8 rounded-sm flex-col gap-8 h-full grow relative z-10">
-      <div class="liquid-glass flex flex-col gap-4 p-20 rounded-[3rem] items-center relative backdrop-blur-[0.5px]">
-        <div class="flex flex-col gap-2">
-          <div class="hover">
-            <p class="text-6xl md:text-8xl text-blue-300 font-black transition-color hover:text-blue-400 text-center">
-              Julian Seitz
-            </p>
-          </div>
-
-          <div class="hover mt-2">
-            <p
-              class="text-lg sm:text-2xl tracking-tighter transition-color text-slate-300 hover:text-slate-400 font-normal text-center">
-              Software Developer, Computer Enthusiast
-            </p>
-          </div>
-        </div>
-      </div>
+    <div class="site-shell hero-composition relative z-10">
+      <h1 id="hero-title" class="hero-name">
+        <span>Julian</span>
+        <span class="hero-surname">Seitz<span class="hero-period">.</span></span>
+      </h1>
+      <p class="hero-description">Software Developer,<br />Computer Enthusiast</p>
     </div>
-    <div class="flex m-4 gap-4 items-center justify-between relative z-10">
-      <div class="flex gap-4">
-        <NuxtLink to="https://github.com/renderbr" target="_blank" class="hover hover:scale-110!">
-          <Icon name="custom:github" size="32" class="select-auto" />
+    <div class="site-shell hero-footer relative z-10">
+      <div class="hero-socials">
+        <NuxtLink to="https://github.com/renderbr" target="_blank" aria-label="GitHub" class="hero-icon-link">
+          <Icon name="custom:github" size="28" />
         </NuxtLink>
 
-        <NuxtLink to="https://www.linkedin.com/in/julianseitz/" target="_blank" class="hover hover:scale-110!">
-          <Icon name="custom:linkedin" size="32" class="select-auto" />
+        <NuxtLink to="https://www.linkedin.com/in/julianseitz/" target="_blank" aria-label="LinkedIn" class="hero-icon-link">
+          <Icon name="custom:linkedin" size="28" />
         </NuxtLink>
       </div>
 
-      <ClientOnly>
-        <div
-          class="scroll-indicator absolute left-1/2 bottom-0 transform -translate-x-1/2 flex justify-center items-center w-auto transition-opacity duration-500 z-10"
-          :class="{ 'opacity-0': hasScrolled }">
-          <a href="#about" class="no-underline">
-            <div
-              class="animate-bounce duration-500 p-4 bg-neutral-800/20 backdrop-blur-[1px] shadow-lg rounded-full flex hover hover:scale-110!">
-              <Icon name="material-symbols:arrow-downward" size="32" class="text-gray-400" />
-            </div>
-          </a>
-        </div>
-      </ClientOnly>
+      <a href="#about" class="hero-icon-link hero-scroll" aria-label="Read my bio">
+        <Icon name="material-symbols:arrow-downward" size="28" />
+      </a>
 
       <NuxtLink
-        class="p-4 hover hover:scale-110! hover:brightness-80 bg-background/20 backdrop-blur-[1px] shadow-lg rounded-full flex items-center absolute right-0 bottom-0"
-        to="mailto:me@julianseitz.com" target="_blank">
-        <Icon name="material-symbols:mail" size="32" class="select-auto text-white" />
+        class="hero-icon-link hero-email"
+        to="mailto:me@julianseitz.com" target="_blank" aria-label="Email Julian">
+        <Icon name="material-symbols:mail" size="28" />
       </NuxtLink>
     </div>
-  </main>
+  </section>
 </template>
 
 <script lang="ts" setup>
 import { tsParticles } from "@tsparticles/engine";
 import { loadSlim } from '@tsparticles/slim';
 
-const hasScrolled = ref(false);
+let particles: Awaited<ReturnType<typeof tsParticles.load>>;
+let disposed = false;
 
-(async () => {
+onMounted(async () => {
   await loadSlim(tsParticles);
+  if (disposed) return;
 
-  await tsParticles.load({
+  particles = await tsParticles.load({
     id: 'main-section',
     options: {
       fullScreen: {
@@ -73,10 +53,10 @@ const hasScrolled = ref(false);
       background: {
         color: { value: "transparent" }
       },
-      fpsLimit: 240,
+      fpsLimit: 60,
       particles: {
         number: {
-          value: 80,
+          value: 45,
           density: { enable: true, width: 1920, height: 1080 },
         },
         color: {
@@ -109,7 +89,7 @@ const hasScrolled = ref(false);
           color: {
             value: ["#8ec5ff"]
           },
-          opacity: 0.4,
+          opacity: 0.2,
           width: 1,
         },
         move: {
@@ -157,29 +137,96 @@ const hasScrolled = ref(false);
       },
       detectRetina: true,
     }
-  })
-})();
-
-onMounted(() => {
-  let ticking = false;
-
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          hasScrolled.value = window.scrollY > 50;
-          ticking = false;
-        });
-        ticking = true;
-      }
-    },
-    { passive: true }
-  );
+  });
+  if (disposed) particles?.destroy();
 });
+
+onBeforeUnmount(() => {
+  disposed = true;
+  particles?.destroy();
+});
+
 </script>
 
 <style scoped>
+.hero {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 120px;
+}
+
+.hero-composition {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: center;
+  padding-block: 48px 88px;
+}
+
+.hero-name {
+  grid-column: 1 / 11;
+  font-size: clamp(5.5rem, 13.5vw, 12rem);
+  font-weight: 800;
+  letter-spacing: -0.085em;
+  line-height: 0.88;
+  color: #e4ecf5;
+}
+
+.hero-name > span { display: block; }
+.hero-surname { margin-left: 16%; color: #93c5fd; }
+.hero-period { color: #e4ecf5; }
+
+.hero-description {
+  grid-column: 9 / -1;
+  margin-top: -1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #93c5fd66;
+  color: #b7c1d0;
+  font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+  line-height: 1.7;
+}
+
+.hero-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 72px;
+  margin-bottom: max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid #ffffff18;
+}
+
+.hero-socials { display: flex; gap: 8px; }
+.hero-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #b7c1d0;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.hero-icon-link:hover { color: #93c5fd; background: #ffffff0a; }
+.hero-email { justify-self: end; }
+
+@media (max-width: 767px) {
+  .hero { padding-top: 100px; }
+  .hero-composition { display: flex; flex-direction: column; justify-content: center; padding-block: 48px; }
+  .hero-name { font-size: clamp(5rem, 22vw, 9rem); letter-spacing: -0.07em; line-height: 0.94; }
+  .hero-surname { margin-left: 12%; }
+  .hero-description { align-self: flex-start; margin: 32px 0 0 12%; padding-top: 20px; font-size: 1rem; }
+  .hero-footer { min-height: 64px; }
+}
+
+@media (max-height: 500px) and (min-width: 600px) {
+  .hero { padding-top: 96px; }
+  .hero-composition { display: grid; padding-block: 24px; }
+  .hero-name { grid-column: 1 / 7; grid-row: 1; font-size: clamp(4rem, 12vh, 6rem); }
+  .hero-description { grid-column: 8 / -1; grid-row: 1; align-self: end; margin: 0; }
+}
+
 .hero-bg-filter {
   overflow: hidden;
   background:

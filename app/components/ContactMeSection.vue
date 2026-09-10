@@ -1,261 +1,147 @@
 <template>
-  <div class="relative isolate bg-[#0c0d0e]">
-
-    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      <svg class="blob-svg absolute inset-0 h-full w-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="blob-gradient-left" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#152f46" />
-            <stop offset="100%" stop-color="#7ba8d1" />
-          </linearGradient>
-
-          <linearGradient id="blob-gradient-right" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#2a84dc" />
-            <stop offset="100%" stop-color="#1462ae" />
-          </linearGradient>
-        </defs>
-
-        <g>
-          <path id="contact-blob-left" class="blob-left"
-            d="M-220 -120 C60 -170 290 -80 430 90 C575 265 555 510 430 700 C300 895 95 980 -140 900 C-330 835 -450 640 -460 430 C-470 210 -390 -40 -220 -120 Z" />
-          <path id="contact-blob-right" class="blob-right"
-            d="M1260 160 C1500 40 1820 90 1970 300 L1970 1120 L900 1120 C960 850 1020 610 1120 390 C1170 280 1210 200 1260 160 Z" />
-        </g>
-      </svg>
-    </div>
-
-    <div id="contact" class="min-h-fit flex flex-col select-none gap-12 items-center justify-between">
-      <div class="flex flex-col mt-32 w-full justify-center items-center gap-4">
-        <SectionTitle>Let's connect.</SectionTitle>
-        <p class="text-xl tracking-tighter text-gray-400 font-normal max-w-2xl text-center hover px-4 mb-4 sm:px-0">
+  <section id="contact" aria-labelledby="contact-title" class="contact-section">
+    <div class="site-shell contact-layout">
+      <div class="contact-copy">
+        <SectionTitle id="contact-title">Let's connect.</SectionTitle>
+        <p class="contact-description">
           If you have a question, want to collaborate, or just
           want to say hi, feel free to reach out. I'm always open to new
           opportunities or conversations.
         </p>
+        <NuxtLink to="mailto:me@julianseitz.com" class="email-link">
+          Email <Icon name="material-symbols:arrow-outward" size="32" />
+        </NuxtLink>
 
-        <div class="flex gap-4 font-black max-w-2xl flex-wrap justify-center">
-          <div class="hover hover:scale-110!">
-            <NuxtLink to="mailto:me@julianseitz.com"
-              class="px-6 py-3 bg-white text-gray-700 font-semibold rounded-md hover:bg-gray-200/80 transition-colors flex justify-center items-center gap-4">
-              <Icon name="material-symbols:mail" size="20" class="text-red-900" />
-              Email
-            </NuxtLink>
-          </div>
-
-          <div class="hover hover:scale-110!">
-            <NuxtLink to="https://www.linkedin.com/in/julianseitz/" target="_blank"
-              class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-colors flex justify-center items-center gap-4">
-              <Icon name="custom:linkedin" size="20" class="text-white" />
-              LinkedIn
-            </NuxtLink>
-          </div>
-
-          <div class="hover hover:scale-110!">
-            <NuxtLink to="https://github.com/julianseitz" target="_blank"
-              class="px-6 py-3 bg-gray-800 text-white font-semibold rounded-md hover:bg-gray-700 transition-colors flex justify-center items-center gap-4">
-              <Icon name="custom:github" size="20" class="text-white" />
-              GitHub
-            </NuxtLink>
-          </div>
-
-          <div class="hover hover:scale-110!">
-            <NuxtLink to="https://www.youtube.com/@average-dev" target="_blank"
-              class="px-6 py-3 bg-red-600 text-white font-semibold rounded-md hover:bg-red-700 transition-colors flex justify-center items-center gap-4">
-              <Icon name="custom:youtube" size="20" class="text-white youtube-icon" />
-              YouTube
-            </NuxtLink>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="px-6 bg-transparent py-3 flex rounded-md max-w-fit items-center justify-center gap-4">
-        <div class="relative">
-          <div class="discord-card flex items-center gap-4 px-5 py-3 rounded-lg max-w-md cursor-pointer select-none"
-            role="button" aria-label="Copy Discord handle to clipboard" @click="copyHandle" @keyup.enter="copyHandle"
-            tabindex="0">
-            <Icon name="custom:discord" size="28" class="text-white" />
-
-            <div class="flex-1 min-w-0">
-              <div class="text-white font-semibold truncate">{{ handle }}</div>
-              <div class="text-xs text-gray-300">DM me on Discord</div>
-            </div>
-
-            <button
-              class="copy-btn inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold px-3 py-1.5 rounded-md transition-all"
-              type="button" @click.stop="copyHandle">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
-                <rect x="8" y="8" width="12" height="12" rx="2" ry="2" stroke-width="2" />
-              </svg>
-              Copy
-            </button>
-          </div>
-
-          <transition name="fade">
-            <div v-if="copied"
-              class="copied-badge absolute -top-3 right-0 bg-emerald-500 text-white text-xs px-2 py-1 rounded-md shadow-lg"
-              aria-live="polite">
-              Copied!
-            </div>
-          </transition>
+        <div class="social-links">
+          <NuxtLink to="https://www.linkedin.com/in/julianseitz/" target="_blank">LinkedIn</NuxtLink>
+          <NuxtLink to="https://github.com/julianseitz" target="_blank">GitHub</NuxtLink>
+          <NuxtLink to="https://www.youtube.com/@average-dev" target="_blank">YouTube</NuxtLink>
         </div>
       </div>
 
-      <NuxtImg loading="lazy" alt="Discord Avatar" class="hover hover:scale-110! drop-shadow-lg" width="512"
-        height="512" src="/transparent.webp" />
+      <div class="contact-personal">
+        <NuxtImg loading="lazy" alt="Discord Avatar" class="contact-avatar" width="512"
+          height="512" src="/transparent.webp" />
+        <button class="discord-link" type="button" @click="copyHandle">
+          <Icon name="custom:discord" size="24" />
+          <span><strong>{{ handle }}</strong><span class="discord-caption">DM me on Discord</span></span>
+          <span class="copy-label" aria-live="polite">{{ copied ? 'Copied!' : copyFailed ? 'Try again' : 'Copy' }}</span>
+        </button>
+      </div>
 
-      <p class="text-sm tracking-tight text-gray-400 h-full select-none hover flex items-end p-4">
-        Julian Seitz © {{ new Date().getFullYear() }}. All rights reserved.
-      </p>
+      <footer class="contact-footer">
+        <p>Julian Seitz © {{ new Date().getFullYear() }}. All rights reserved.</p>
+        <a href="#">Back to top ↑</a>
+      </footer>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-import gsap from 'gsap'
-import MorphSVGPlugin from 'gsap/MorphSVGPlugin'
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 
 const handle = '@rageave'
 const copied = ref(false)
+const copyFailed = ref(false)
+let resetTimer: ReturnType<typeof setTimeout> | undefined
 
-function copyHandle() {
+async function copyHandle() {
+  clearTimeout(resetTimer)
+  copied.value = false
+  copyFailed.value = false
   try {
-    void navigator.clipboard.writeText(handle.replace('@', ''))
+    await navigator.clipboard.writeText(handle.replace('@', ''))
     copied.value = true
-    setTimeout(() => (copied.value = false), 1600)
-  } catch (e) {
-    const el = document.createElement('textarea')
-    el.value = handle
-    document.body.appendChild(el)
-    el.select()
-    try {
-      document.execCommand('copy')
-      copied.value = true
-      setTimeout(() => (copied.value = false), 1600)
-    } finally {
-      document.body.removeChild(el)
-    }
+  } catch {
+    copyFailed.value = true
   }
+  resetTimer = setTimeout(() => {
+    copied.value = false
+    copyFailed.value = false
+  }, 1600)
 }
 
-gsap.registerPlugin(MorphSVGPlugin)
-let context: gsap.Context | undefined
-
-onMounted(() => {
-  context = gsap.context(() => {
-    gsap
-      .timeline({
-        repeat: -1,
-        yoyo: true,
-        defaults: {
-          ease: 'sine.inOut',
-        },
-      })
-      .to('#contact-blob-left', {
-        morphSVG: '#contact-blob-left-two',
-        x: 120,
-        y: 80,
-        rotation: 15,
-        transformOrigin: 'center center',
-        duration: 8,
-      })
-      .to('#contact-blob-left', {
-        morphSVG: '#contact-blob-left-three',
-        x: -80,
-        y: 140,
-        rotation: -10,
-        duration: 9,
-      })
-
-    gsap
-      .timeline({
-        repeat: -1,
-        yoyo: true,
-        delay: 1,
-        defaults: {
-          ease: 'sine.inOut',
-        },
-      })
-      .to('#contact-blob-right', {
-        morphSVG: '#contact-blob-right-two',
-        x: -140,
-        y: 90,
-        rotation: -12,
-        transformOrigin: 'center center',
-        duration: 7,
-      })
-      .to('#contact-blob-right', {
-        morphSVG: '#contact-blob-right-three',
-        x: 90,
-        y: -60,
-        rotation: 8,
-        duration: 8.5,
-      })
-  })
-})
-
-onBeforeUnmount(() => {
-  context?.revert()
-})
+onBeforeUnmount(() => clearTimeout(resetTimer))
 </script>
 
 <style scoped>
-.blob-svg {
-  overflow: visible;
+.contact-section { background: #10141b; border-top: 1px solid #ffffff18; padding-top: 96px; }
+.contact-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.contact-copy { grid-column: 1 / 8; }
+.contact-description { max-width: 470px; margin-top: 28px; color: #a9aeb8; line-height: 1.85; }
+.email-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 80px;
+  color: #93c5fd;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+  border-bottom: 1px solid #93c5fd66;
+  padding-block: 12px;
+  margin-top: 28px;
+}
+.email-link :deep(svg) { transition: transform 180ms ease; }
+.email-link:hover :deep(svg) { transform: translate(3px, -3px); }
+.social-links { display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 8px; margin-top: 24px; font-size: 0.9rem; color: #b8c1ce; }
+.social-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.social-links a:hover, .contact-footer a:hover { color: #93c5fd; text-decoration: underline; text-underline-offset: 6px; }
+.contact-personal { grid-column: 9 / -1; align-self: end; padding-top: 64px; }
+.contact-avatar { width: 180px; height: auto; margin: 0 auto 32px; transform: rotate(-8deg); }
+.discord-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 20px;
+  border-top: 1px solid #ffffff26;
+  color: #c8d3e1;
+  text-align: left;
+  cursor: pointer;
+}
+.discord-link:hover { color: #93c5fd; }
+.discord-link strong { font-size: 0.95rem; font-weight: 500; }
+.discord-caption { display: block; color: #929aa7; font-size: 0.75rem; margin-top: 3px; }
+.copy-label { margin-left: auto; font-size: 0.75rem; }
+.contact-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 96px;
+  padding-block: 24px;
+  border-top: 1px solid #ffffff18;
+  color: #929aa7;
+  font-size: 0.75rem;
+}
+@media (max-width: 1023px) {
+  .contact-copy { grid-column: 1 / 8; }
+  .contact-personal { grid-column: 8 / -1; }
+}
+@media (max-width: 767px) {
+  .contact-section { padding-top: 64px; }
+  .contact-layout { display: flex; flex-direction: column; }
+  .contact-description { margin-top: 24px; line-height: 1.75; }
+  .email-link { width: 100%; margin-top: 20px; }
+  .contact-personal {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid #ffffff26;
+  }
+  .contact-avatar { width: 64px; flex-shrink: 0; margin: 0; }
+  .discord-link { min-width: 0; gap: 10px; border-top: 0; padding-block: 12px; }
+  .discord-link > :first-child { display: none; }
+  .contact-footer { margin-top: 40px; gap: 8px; }
+  .contact-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
-.blob-left {
-  fill: url(#blob-gradient-left);
-  opacity: 0.33;
-}
-
-.blob-right {
-  fill: url(#blob-gradient-right);
-  opacity: 0.33;
-}
-
-.discord-card {
-  background: linear-gradient(90deg, rgba(114, 137, 218, 1) 0%, rgba(80, 103, 196, 1) 50%, rgba(72, 88, 204, 1) 100%);
-  box-shadow: 0 6px 18px rgba(72, 88, 204, 0.28), 0 2px 6px rgba(0, 0, 0, 0.5) inset;
-  transition: transform .22s cubic-bezier(.2, .9, .2, 1), box-shadow .22s;
-}
-
-.discord-card:focus,
-.discord-card:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 10px 30px rgba(72, 88, 204, 0.35), 0 4px 10px rgba(72, 88, 204, 0.25) inset;
-}
-
-.discord-card .text-white {
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
-}
-
-.copy-btn svg {
-  stroke-width: 1.5;
-}
-
-.copied-badge {
-  transform: translateY(-6px);
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity .2s ease, transform .2s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
-.youtube-icon {
-  transform: scale(1.5);
-  color: #fff;
-  filter: brightness(0) invert(1);
+@media (max-width: 359px) {
+  .contact-personal { gap: 12px; }
+  .contact-avatar { width: 48px; }
 }
 </style>

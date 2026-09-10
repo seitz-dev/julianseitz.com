@@ -2,9 +2,11 @@
   <div>
     <NavigationBar />
 
-    <HeroSection />
-    <AboutMeSection />
-    <ContactMeSection />
+    <main>
+      <HeroSection />
+      <AboutMeSection />
+      <ContactMeSection />
+    </main>
   </div>
 </template>
 

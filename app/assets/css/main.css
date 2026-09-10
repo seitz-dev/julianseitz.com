@@ -4,9 +4,24 @@
   --font-mosserat: "Montserrat", sans-serif;
 }
 
-/* width */
-::-webkit-scrollbar {
-  width: 0px;
+.site-shell {
+  width: min(1200px, calc(100% - 80px));
+  margin-inline: auto;
+}
+
+@media (max-width: 767px) {
+  .site-shell { width: calc(100% - 48px); }
+}
+
+@media (max-width: 359px) {
+  .site-shell { width: calc(100% - 40px); }
+}
+
+::selection { background: #93c5fd; color: #10151e; }
+
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 6px;
 }
 
 @theme {
@@ -44,13 +59,13 @@ body {
 }
 
 html {
-  @apply h-[100vh] w-[100vw];
+  min-height: 100%;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch; /* iOS momentum */
 }
 
 #__nuxt {
-  @apply h-[100vh] w-[100vw];
+  min-height: 100%;
 }
 
 .hover {
@@ -64,6 +79,7 @@ html {
 #about,
 #contact {
   position: relative;
+  scroll-margin-top: 110px;
 }
 
 #about > *,
