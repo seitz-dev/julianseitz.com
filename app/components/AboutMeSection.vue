@@ -66,7 +66,7 @@
 </template>
 
 <style scoped>
-.about-section { padding-block: 120px 140px; }
+.about-section { padding-bottom: 120px; }
 
 .about-intro,
 .experience-layout,
@@ -76,14 +76,14 @@
   column-gap: 24px;
 }
 
-.about-intro > h2 { grid-column: 1 / 5; }
+.about-intro > h2 { grid-column: 1 / 6; }
 .bio-copy { grid-column: 6 / -1; }
 .bio-copy p + p { margin-top: 24px; }
 
-p { color: #a9aeb8; font-size: 1rem; line-height: 1.85; }
+p { color: #b5bac4; font-size: 1rem; line-height: 1.75; text-wrap: pretty; }
 .bio-copy .bio-lead { color: #dde3ec; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.6; }
 
-.experience-layout { margin-top: 100px; align-items: start; }
+.experience-layout { margin-top: 80px; align-items: start; }
 .experience-feature {
   grid-column: 2 / 7;
   padding: clamp(28px, 4vw, 48px);
@@ -97,16 +97,16 @@ h3 { color: #e4ecf5; font-weight: 600; letter-spacing: -0.035em; }
 .experience-details { grid-column: 8 / -1; padding-top: 56px; }
 .experience-details article { border-top: 1px solid #ffffff26; padding-top: 24px; }
 .experience-details article + article { margin-top: 40px; }
-.experience-details h3 { font-size: 1.2rem; line-height: 1.4; margin-bottom: 12px; }
+.experience-details h3 { font-size: 1.2rem; line-height: 1.4; margin-bottom: 12px; text-wrap: balance; }
 
-.personal-layout { margin-top: 88px; align-items: start; }
+.personal-layout { margin-top: 72px; align-items: start; }
 .work-note { grid-column: 2 / 6; border-left: 1px solid #93c5fd66; padding-left: 24px; }
-.work-note p { font-size: 0.875rem; color: #929aa7; }
+.work-note p { font-size: 0.9375rem; color: #a9b2c0; }
 .hobbies { grid-column: 7 / -1; padding-top: 40px; }
 .hobbies h3 { font-size: 2rem; margin-bottom: 16px; }
 
 @media (max-width: 1023px) {
-  .about-section { padding-block: 88px; }
+  .about-section { padding-bottom: 88px; }
   .about-intro > h2 { grid-column: 1 / -1; margin-bottom: 32px; }
   .bio-copy { grid-column: 3 / -1; }
   .experience-feature { grid-column: 1 / 7; padding: 32px; }
@@ -115,10 +115,9 @@ h3 { color: #e4ecf5; font-weight: 600; letter-spacing: -0.035em; }
 }
 
 @media (max-width: 767px) {
-  .about-section { padding-block: 64px 72px; }
+  .about-section { padding-bottom: 72px; }
   .about-intro, .experience-layout, .personal-layout { display: flex; flex-direction: column; }
   .about-intro > h2 { margin-bottom: 28px; }
-  p { line-height: 1.75; }
   .bio-copy .bio-lead { font-size: 1.125rem; line-height: 1.7; }
   .bio-copy p + p { margin-top: 20px; }
   .experience-layout { margin-top: 40px; gap: 36px; }

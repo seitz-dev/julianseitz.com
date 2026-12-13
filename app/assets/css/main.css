@@ -2,6 +2,12 @@
 
 :root {
   --font-mosserat: "Montserrat", sans-serif;
+  /* Keep anchor headings clear of the floating navigation. */
+  --section-top: 128px;
+}
+
+@media (max-width: 639px) {
+  :root { --section-top: 104px; }
 }
 
 .site-shell {
@@ -79,7 +85,7 @@ html {
 #about,
 #contact {
   position: relative;
-  scroll-margin-top: 110px;
+  padding-top: var(--section-top);
 }
 
 #about > *,

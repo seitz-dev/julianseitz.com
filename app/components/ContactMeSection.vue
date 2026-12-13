@@ -65,10 +65,21 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 </script>
 
 <style scoped>
-.contact-section { background: #10141b; border-top: 1px solid #ffffff18; padding-top: 96px; }
-.contact-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.contact-section {
+  display: grid;
+  min-height: 100svh;
+  background: #10141b;
+  border-top: 1px solid #ffffff18;
+}
+.contact-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr auto;
+  column-gap: 24px;
+  align-items: center;
+}
 .contact-copy { grid-column: 1 / 8; }
-.contact-description { max-width: 470px; margin-top: 28px; color: #a9aeb8; line-height: 1.85; }
+.contact-description { max-width: 470px; margin-top: 28px; color: #b5bac4; line-height: 1.75; text-wrap: pretty; }
 .email-link {
   display: inline-flex;
   align-items: center;
@@ -86,7 +97,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 .social-links { display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 8px; margin-top: 24px; font-size: 0.9rem; color: #b8c1ce; }
 .social-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .social-links a:hover, .contact-footer a:hover { color: #93c5fd; text-decoration: underline; text-underline-offset: 6px; }
-.contact-personal { grid-column: 9 / -1; align-self: end; padding-top: 64px; }
+.contact-personal { grid-column: 9 / -1; padding-top: 64px; }
 .contact-avatar { width: 180px; height: auto; margin: 0 auto 32px; transform: rotate(-8deg); }
 .discord-link {
   width: 100%;
@@ -101,31 +112,29 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 }
 .discord-link:hover { color: #93c5fd; }
 .discord-link strong { font-size: 0.95rem; font-weight: 500; }
-.discord-caption { display: block; color: #929aa7; font-size: 0.75rem; margin-top: 3px; }
-.copy-label { margin-left: auto; font-size: 0.75rem; }
+.discord-caption { display: block; color: #a9b2c0; font-size: 0.8125rem; margin-top: 3px; }
+.copy-label { margin-left: auto; font-size: 0.8125rem; white-space: nowrap; }
 .contact-footer {
   grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 96px;
+  margin-top: clamp(36px, 6svh, 72px);
   padding-block: 24px;
   border-top: 1px solid #ffffff18;
-  color: #929aa7;
-  font-size: 0.75rem;
+  color: #a9b2c0;
+  font-size: 0.8125rem;
 }
 @media (max-width: 1023px) {
   .contact-copy { grid-column: 1 / 8; }
   .contact-personal { grid-column: 8 / -1; }
 }
 @media (max-width: 767px) {
-  .contact-section { padding-top: 64px; }
-  .contact-layout { display: flex; flex-direction: column; }
-  .contact-description { margin-top: 24px; line-height: 1.75; }
+  .contact-layout { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; }
+  .contact-description { margin-top: 24px; }
   .email-link { width: 100%; margin-top: 20px; }
   .contact-personal {
-    align-self: stretch;
     display: flex;
     align-items: center;
     gap: 20px;
