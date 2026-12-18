@@ -4,15 +4,11 @@
 
 <style scoped>
 .section-title {
-  color: #e4ecf5;
-  font-size: clamp(2.75rem, 5.5vw, 5.25rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+  font-size: clamp(3.5rem, 6.7vw, 7.6rem);
+  line-height: 1;
+  font-weight: 580;
+  letter-spacing: -.032em;
+  margin-left: -.042em;
   text-wrap: balance;
-}
-
-@media (max-width: 767px) {
-  .section-title { font-size: clamp(2.25rem, 9vw, 3.5rem); line-height: 1.12; }
 }
 </style>

@@ -1,309 +1,208 @@
-<template>
-  <section aria-labelledby="hero-title" class="hero relative isolate overflow-hidden bg-neutral-900">
-    <div id="main-section" class="hero-bg-filter absolute inset-0 pointer-events-none" aria-hidden="true" />
-    
-    <div class="site-shell hero-composition relative z-10">
-      <h1 id="hero-title" class="hero-name">
-        <span>Julian</span>
-        <span class="hero-surname">Seitz<span class="hero-period">.</span></span>
-      </h1>
-      <p class="hero-description">Software Developer,<br />Computer Enthusiast</p>
-    </div>
-    <div class="site-shell hero-footer relative z-10">
-      <div class="hero-socials">
-        <NuxtLink to="https://github.com/renderbr" target="_blank" aria-label="GitHub" class="hero-icon-link">
-          <Icon name="custom:github" size="28" />
-        </NuxtLink>
+<script setup lang="ts">
+const night = defineModel<boolean>('night', { required: true })
+</script>
 
-        <NuxtLink to="https://www.linkedin.com/in/julianseitz/" target="_blank" aria-label="LinkedIn" class="hero-icon-link">
-          <Icon name="custom:linkedin" size="28" />
-        </NuxtLink>
+<template>
+  <section aria-labelledby="hero-title" class="hero">
+    <MeadowScene>
+      <ComputerFace />
+    </MeadowScene>
+
+    <div class="intro">
+      <h1 id="hero-title">
+        <span>Julian</span>
+        <span>Seitz.</span>
+      </h1>
+      <p>Software Developer,<br />Computer Enthusiast</p>
+    </div>
+
+    <div class="hero-footer">
+      <div class="socials">
+        <a href="https://github.com/renderbr" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <img src="~/assets/icons/github.svg" alt="" />
+        </a>
+        <a href="https://www.linkedin.com/in/julianseitz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <img src="~/assets/icons/linkedin.svg" alt="" />
+        </a>
+        <a href="mailto:me@julianseitz.com" aria-label="Email Julian">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="2.25" y="4.4" width="19.5" height="15.2" rx="2.5" />
+            <path d="m3 6 8 6.2a1.7 1.7 0 0 0 2 0L21 6" />
+          </svg>
+        </a>
       </div>
 
-      <a href="#about" class="hero-icon-link hero-scroll" aria-label="Read my bio">
-        <Icon name="material-symbols:arrow-downward" size="28" />
+      <a href="#about" class="scroll" aria-label="Read my bio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v17m-7-7 7 7 7-7" />
+        </svg>
       </a>
 
-      <NuxtLink
-        class="hero-icon-link hero-email"
-        to="mailto:me@julianseitz.com" target="_blank" aria-label="Email Julian">
-        <Icon name="material-symbols:mail" size="28" />
-      </NuxtLink>
+      <button class="theme" type="button" role="switch" aria-label="Night mode"
+        :aria-checked="night" :title="night ? 'Switch to day' : 'Switch to night'" @click="night = !night">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+          aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4" />
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 14A9.25 9.25 0 0 1 10 3 9.25 9.25 0 1 0 21 14Z" />
+        </svg>
+      </button>
     </div>
   </section>
 </template>
 
-<script lang="ts" setup>
-import { tsParticles } from "@tsparticles/engine";
-import { loadSlim } from '@tsparticles/slim';
-
-let particles: Awaited<ReturnType<typeof tsParticles.load>>;
-let disposed = false;
-
-onMounted(async () => {
-  await loadSlim(tsParticles);
-  if (disposed) return;
-
-  particles = await tsParticles.load({
-    id: 'main-section',
-    options: {
-      fullScreen: {
-        enable: false,
-      },
-      background: {
-        color: { value: "transparent" }
-      },
-      fpsLimit: 60,
-      particles: {
-        number: {
-          value: 60,
-          density: { enable: true, width: 1920, height: 1080 },
-        },
-        color: {
-          value: ["#8ec5ff", "#c084fc", "#e879f9"]
-        },
-        shape: {
-          type: 'circle',
-        },
-        opacity: {
-          value: { min: 0.1, max: 0.8 },
-          animation: {
-            enable: true,
-            speed: 1.5,
-            minimumValue: 0.1,
-            sync: false,
-          }
-        },
-        size: {
-          value: { min: 1, max: 4 },
-          animation: {
-            enable: true,
-            speed: 2,
-            minimumValue: 0.5,
-            sync: false
-          }
-        },
-        links: {
-          enable: true,
-          distance: 140,
-          color: {
-            value: ["#8ec5ff"]
-          },
-          opacity: 0.28,
-          width: 1,
-        },
-        move: {
-          enable: true,
-          speed: 0.8,
-          direction: 'none',
-          random: true,
-          straight: false,
-          outModes: 'out',
-        },
-        shadow: {
-          enable: true,
-          color: '#8ec5ff',
-          blur: 5,
-        }
-      },
-      interactivity: {
-        events: {
-          onHover: {
-            enable: true,
-            mode: ["grab", "bubble"]
-          },
-          onClick: {
-            enable: true,
-            mode: 'push',
-          },
-        },
-        modes: {
-          grab: {
-            distance: 200,
-            links: {
-              opacity: 0.8,
-            }
-          },
-          bubble: {
-            distance: 250,
-            size: 6,
-            duration: 2,
-            opacity: 1
-          },
-          push: {
-            quantity: 4,
-          },
-        },
-      },
-      detectRetina: true,
-    }
-  });
-  if (disposed) particles?.destroy();
-});
-
-onBeforeUnmount(() => {
-  disposed = true;
-  particles?.destroy();
-});
-
-</script>
-
 <style scoped>
 .hero {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding-top: 120px;
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  min-height: 360px;
+  overflow: hidden;
+  container-type: size;
 }
-
-.hero-composition {
-  flex: 1;
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  column-gap: clamp(3rem, 6vw, 5rem);
-  align-content: center;
-  padding-block: clamp(24px, 6svh, 48px) clamp(32px, 9svh, 88px);
+.intro {
+  position: absolute;
+  left: 9%;
+  top: 40%;
+  transform: translateY(-50%);
 }
-
-.hero-name {
-  font-size: clamp(5.5rem, min(13.5vw, 22svh), 12rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 0.94;
-  color: #e4ecf5;
+h1 {
+  font-size: min(13.6cqw, 20.4cqh);
+  font-weight: 645;
+  letter-spacing: -.032em;
+  line-height: .86;
+  margin-left: -.042em;
 }
-
-.hero-name > span { display: block; }
-.hero-surname { margin-left: min(0.95em, 10rem); color: #93c5fd; }
-.hero-period { margin-left: 0.025em; color: #e4ecf5; }
-
-.hero-description {
-  align-self: end;
-  margin-bottom: min(2vw, 2rem);
-  color: #b7c1d0;
-  font-size: clamp(1.125rem, 1.9vw, 1.5rem);
-  line-height: 1.5;
+h1 span { display: block; animation: arrive .8s var(--ease) backwards; }
+h1 span + span { animation-delay: .07s; }
+p {
+  margin-top: clamp(20px, 3.6cqh, 52px);
+  font-size: clamp(20px, min(2.1cqw, 3.25cqh), 42px);
+  line-height: 1.22;
+  letter-spacing: -.018em;
+  font-weight: 490;
+  animation: arrive .8s .14s var(--ease) backwards;
 }
-
-.hero-description::before {
-  content: "";
-  display: block;
-  width: 5em;
-  height: 1px;
-  margin-bottom: 0.75em;
-  background: #93c5fd80;
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(22px); }
 }
 
 .hero-footer {
+  position: absolute;
+  inset: auto var(--gutter) max(4cqh, 20px, env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 72px;
-  margin-bottom: max(16px, env(safe-area-inset-bottom));
-  border-top: 1px solid #ffffff18;
+  color: white;
 }
-
-.hero-socials { display: flex; gap: 8px; }
-.hero-icon-link {
-  display: inline-flex;
+.socials {
+  display: flex;
+  gap: clamp(6px, 1vw, 22px);
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: #b7c1d0;
-  transition: color 180ms ease, background-color 180ms ease;
+  margin-left: -8px;
+  font-size: clamp(27px, 2vw, 40px);
 }
-.hero-icon-link:hover { color: #93c5fd; background: #ffffff0a; }
-.hero-email { justify-self: end; }
-
-@media (max-width: 767px) {
-  .hero { padding-top: 100px; }
-  .hero-composition { display: flex; flex-direction: column; justify-content: center; padding-block: clamp(24px, 6svh, 48px); }
-  .hero-name { font-size: clamp(5rem, 22vw, 9rem); }
-  .hero-surname { margin-left: 12%; }
-  .hero-description { align-self: flex-start; margin: 28px 0 0 12%; font-size: clamp(1rem, 4.6vw, 1.25rem); }
-  .hero-footer { min-height: 64px; }
+.socials a {
+  width: max(1.5em, 44px);
+  height: max(1.5em, 44px);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 1px 4px #19290055);
+  transition: transform .4s var(--ease);
 }
+.socials svg, .socials img { width: 1em; height: 1em; }
+.socials a:nth-child(2) img { width: .8em; height: .8em; }
 
-@media (max-height: 500px) and (min-width: 600px) {
-  .hero { padding-top: 96px; }
-  .hero-composition { display: grid; grid-template-columns: 1fr 1fr; padding-block: 24px; }
-  .hero-name { font-size: clamp(3rem, 15svh, 5rem); }
-  .hero-description { align-self: end; margin: 0; font-size: 1rem; }
+.scroll, .theme {
+  border-radius: 50px;
+  border: 1px solid #ffffff8c;
+  background: #141a1826;
+  backdrop-filter: blur(14px);
+  transition: background-color .35s;
 }
-
-.hero-bg-filter {
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 42%,
-      rgba(54, 109, 255, 0.14),
-      transparent 68%),
-    radial-gradient(ellipse 45% 40% at 15% 15%,
-      rgba(86, 57, 180, 0.11),
-      transparent 72%),
-    radial-gradient(ellipse 45% 45% at 88% 78%,
-      rgba(19, 126, 164, 0.1),
-      transparent 72%),
-    linear-gradient(145deg,
-      #07080d 0%,
-      #0a0d16 45%,
-      #080a11 100%);
+.scroll {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 3.8vw, 68px);
+  aspect-ratio: 1;
 }
-
-.hero-bg-filter::before {
+.scroll svg { width: 50%; transition: transform .4s var(--ease); }
+.theme {
+  --size: clamp(34px, 2.65vw, 48px);
+  display: flex;
+  position: relative;
+  justify-self: end;
+  padding: 4px;
+  background: #10151557;
+  border-color: #ffffff59;
+}
+.theme::before {
   content: "";
   position: absolute;
-  inset: -35%;
-  background:
-    radial-gradient(circle at 34% 45%,
-      rgba(96, 165, 250, 0.16),
-      transparent 25%),
-    radial-gradient(circle at 68% 52%,
-      rgba(167, 139, 250, 0.12),
-      transparent 24%);
-  filter: blur(90px);
-  opacity: 0.8;
-  animation: ambient-drift 18s ease-in-out infinite alternate;
+  left: 4px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 100%;
+  background: #fff;
+  transition: transform .55s var(--ease);
+}
+.theme[aria-checked="true"]::before { transform: translateX(100%); }
+.theme svg { width: var(--size); padding: calc(var(--size) * .22); position: relative; transition: color .3s; }
+.theme[aria-checked="false"] svg:first-of-type, .theme[aria-checked="true"] svg:last-of-type { color: #141818; }
+
+@media (hover: hover) {
+  .socials a:hover { transform: translateY(-4px); }
+  .scroll:hover, .theme:hover { background: #10151590; }
+  .scroll:hover svg { transform: translateY(3px); }
 }
 
-.hero-bg-filter::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    radial-gradient(ellipse at center,
-      transparent 25%,
-      rgba(7, 8, 13, 0.3) 70%,
-      rgba(7, 8, 13, 0.9) 100%);
-  background-size:
-    72px 72px,
-    72px 72px,
-    100% 100%;
-  mask-image: linear-gradient(to bottom,
-      transparent,
-      black 15%,
-      black 80%,
-      transparent);
-  opacity: 0.65;
+@supports (animation-timeline: view()) {
+  .hero { view-timeline-name: --hero; }
+  .hero :deep(.scene) {
+    animation: depth linear both;
+    animation-timeline: --hero;
+    animation-range: exit;
+  }
+  @keyframes depth { to { transform: translateY(12%) scale(1.06); } }
 }
 
-@keyframes ambient-drift {
-  from {
-    transform: translate3d(-2%, -1%, 0) rotate(-3deg) scale(1);
-  }
-
-  to {
-    transform: translate3d(3%, 2%, 0) rotate(3deg) scale(1.08);
-  }
+@container (aspect-ratio < 7/5) {
+  .intro { top: 40%; left: 8%; }
+  h1 { font-size: 14.3cqw; }
+  p { font-size: 2.5cqw; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-bg-filter::before {
-    animation: none;
-  }
+@container (aspect-ratio < 11/10) {
+  .intro { top: 32%; }
+  h1 { font-size: min(19cqw, 16cqh); }
+  p { font-size: clamp(18px, 3cqw, 32px); margin-top: 2.5cqh; }
+}
+@container (aspect-ratio < 3/4) {
+  .intro { top: 30.5%; }
+  h1 { font-size: min(26cqw, 13.6cqh); }
+  p { font-size: clamp(17px, 4.8cqw, 26px); margin-top: 2.6cqh; }
+}
+@container (width < 620px) {
+  .socials { gap: 0; font-size: 23px; margin-left: -10px; }
+  .socials a { width: 40px; }
+  .scroll { width: 42px; }
+  .theme { --size: 32px; }
+}
+@container (height < 600px) and (aspect-ratio > 11/10) {
+  .intro { top: 43%; }
+  h1 { font-size: 17cqh; }
+  p { font-size: 18px; margin-top: 14px; }
+}
+@container (height < 460px) {
+  .hero-footer { bottom: 9px; }
+  .intro { top: 41%; }
+  .scroll { width: 40px; }
+  .socials { font-size: 22px; gap: 0; }
+  .theme { --size: 30px; }
+  p { font-size: 16px; }
 }
 </style>

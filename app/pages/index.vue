@@ -1,18 +1,13 @@
-<template>
-  <div>
-    <NavigationBar />
-
-    <main>
-      <HeroSection />
-      <AboutMeSection />
-      <ContactMeSection />
-    </main>
-  </div>
-</template>
-
 <script setup lang="ts">
-useHead({
+const night = useCookie<boolean>('night', {
+  default: () => false,
+  sameSite: 'lax',
+  maxAge: 31536000,
+})
+
+useHead(() => ({
   title: "Julian Seitz - Who am I?",
+  htmlAttrs: { lang: 'en', 'data-theme': night.value ? 'night' : 'day' },
   meta: [
     {
       name: "description",
@@ -21,8 +16,20 @@ useHead({
     },
     {
       name: "theme-color",
-      content: "#171717",
-    }
-  ]
-});
+      content: night.value ? "#061830" : "#91c2ef",
+    },
+  ],
+  link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+}))
 </script>
+
+<template>
+  <div id="top">
+    <NavigationBar :night="night" />
+    <main>
+      <HeroSection v-model:night="night" />
+      <AboutMeSection />
+      <ContactMeSection />
+    </main>
+  </div>
+</template>

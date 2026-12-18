@@ -1,60 +1,60 @@
+<script setup lang="ts">
+import PhotoMonitor from './PhotoMonitor.vue'
+</script>
+
 <template>
-  <section id="about" aria-labelledby="about-title" class="about-section site-shell">
-    <div class="about-intro">
-      <SectionTitle id="about-title">Who am I?</SectionTitle>
-
-      <div class="bio-copy">
-        <p class="bio-lead">
-          Hi, I'm Julian, a software developer, who's been programming since eight years old.
-          It's one of my all-time favorite hobbies, and something I'm super passionate about.
-        </p>
-        <p>
-          Since forever, I've been fascinated by technology and naturally
-          gravitated towards <span class="text-blue-300">computers</span> and <span
-            class="text-blue-300">programming</span>.
-        </p>
-        <p>
-          The reason I love software development is the logical, creative problem solving side.
-          I also like designing architecture and trying out new technologies. I don't think there's ever a moment where I'm
-          not learning.
-        </p>
+  <section id="about" aria-labelledby="about-title">
+    <div class="site-shell">
+      <div class="intro">
+        <div class="bio">
+          <SectionTitle id="about-title">Who am I?</SectionTitle>
+          <p class="lead">
+            Hi, I'm Julian, a software developer, who's been programming since eight years old.
+            It's one of my all-time favorite hobbies, and something I'm super passionate about.
+          </p>
+          <p>
+            Since forever, I've been fascinated by technology and naturally
+            gravitated towards computers and programming.
+          </p>
+          <p>
+            The reason I love software development is the logical, creative problem solving side.
+            I also like designing architecture and trying out new technologies. I don't think there's ever a moment where I'm
+            not learning.
+          </p>
+        </div>
+        <PhotoMonitor />
       </div>
-    </div>
 
-    <div class="experience-layout">
-      <article class="experience-feature">
-        <Icon class="text-blue-300" name="material-symbols:code" size="36" />
-        <h3>Full-Stack<br />Developer</h3>
+      <article>
+        <PixelArt icon="mac" />
+        <h3>Full-Stack Developer</h3>
         <p>
           I've built <strong>dozens</strong> of various web applications, mobile applications, backend services,
           APIs, game modifications, and more.
         </p>
       </article>
-
-      <div class="experience-details">
-        <article>
-          <h3>Computer Programming Graduate</h3>
-          <p>Studied at St. Lawrence College from 2023 - 2026 in the Computer Programming &amp; Analysis course.</p>
-        </article>
-        <article>
-          <h3>Freelancer</h3>
+      <article>
+        <PixelArt icon="cap" />
+        <h3>Computer Programming Graduate</h3>
+        <p>Studied at St. Lawrence College from 2023 - 2026 in the Computer Programming &amp; Analysis course.</p>
+      </article>
+      <article>
+        <PixelArt icon="disk" />
+        <h3>Freelancer</h3>
+        <div>
           <p>
             I've done hundreds of hours of freelance work for clients around
             the world, building web applications, server software, AI solutions,
             domain-specific desktop applications, and more.
           </p>
-        </article>
-      </div>
-    </div>
-
-    <div class="personal-layout">
-      <aside class="work-note">
-        <p>
-          I have been working for Canada's Department of National Defence since May, 2025. For those interested in
-          contracting me for a project, I will likely turn it down.
-        </p>
-      </aside>
-      <article class="hobbies">
+          <p>
+            I have been working for Canada's Department of National Defence since May, 2025. For those interested in
+            contracting me for a project, I will likely turn it down.
+          </p>
+        </div>
+      </article>
+      <article>
+        <PixelArt icon="heart" />
         <h3>Hobbies!</h3>
         <p>
           I have many hobbies, some of my favorites being: running, weightlifting, meditation, journalling, music
@@ -66,69 +66,82 @@
 </template>
 
 <style scoped>
-.about-section { padding-bottom: 120px; }
-
-.about-intro,
-.experience-layout,
-.personal-layout {
+#about {
+  padding-block: clamp(120px, 11vw, 200px) clamp(72px, 8vw, 140px);
+  overflow: clip;
+}
+.site-shell { max-width: min(82%, 1320px); }
+.intro {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
+  grid-template-columns: 40% 50%;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: clamp(90px, 9vw, 160px);
+}
+.bio { grid-area: 1 / 2; }
+.intro :deep(.gallery) { width: min(96%, 440px); }
+
+p {
+  color: var(--body);
+  transition: color .4s;
+  line-height: 1.58;
+  letter-spacing: -.012em;
+  font-size: clamp(17px, 1.36vw, 21px);
+}
+p + p { margin-top: 1em; }
+.lead {
+  margin-top: 1.25em;
+  color: var(--ink);
+  font-size: clamp(23px, 2vw, 33px);
+  line-height: 1.34;
+  font-weight: 475;
+  letter-spacing: -.022em;
 }
 
-.about-intro > h2 { grid-column: 1 / 6; }
-.bio-copy { grid-column: 6 / -1; }
-.bio-copy p + p { margin-top: 24px; }
-
-p { color: #b5bac4; font-size: 1rem; line-height: 1.75; text-wrap: pretty; }
-.bio-copy .bio-lead { color: #dde3ec; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.6; }
-
-.experience-layout { margin-top: 80px; align-items: start; }
-.experience-feature {
-  grid-column: 2 / 7;
-  padding: clamp(28px, 4vw, 48px);
-  background: #1c2633;
-  border-top: 2px solid #93c5fd;
+article {
+  display: grid;
+  grid-template-columns: 10% 40% 50%;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(32px, 3.8vw, 70px);
 }
-
-h3 { color: #e4ecf5; font-weight: 600; letter-spacing: -0.035em; }
-.experience-feature h3 { font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.1; margin-block: 32px 24px; }
-.experience-feature p { color: #bdc8d6; }
-.experience-details { grid-column: 8 / -1; padding-top: 56px; }
-.experience-details article { border-top: 1px solid #ffffff26; padding-top: 24px; }
-.experience-details article + article { margin-top: 40px; }
-.experience-details h3 { font-size: 1.2rem; line-height: 1.4; margin-bottom: 12px; text-wrap: balance; }
-
-.personal-layout { margin-top: 72px; align-items: start; }
-.work-note { grid-column: 2 / 6; border-left: 1px solid #93c5fd66; padding-left: 24px; }
-.work-note p { font-size: 0.9375rem; color: #a9b2c0; }
-.hobbies { grid-column: 7 / -1; padding-top: 40px; }
-.hobbies h3 { font-size: 2rem; margin-bottom: 16px; }
-
-@media (max-width: 1023px) {
-  .about-section { padding-bottom: 88px; }
-  .about-intro > h2 { grid-column: 1 / -1; margin-bottom: 32px; }
-  .bio-copy { grid-column: 3 / -1; }
-  .experience-feature { grid-column: 1 / 7; padding: 32px; }
-  .experience-details { grid-column: 7 / -1; padding-top: 32px; }
-  .work-note { grid-column: 1 / 6; }
+article svg {
+  width: min(4.7vw, 74px);
+  transition: transform .5s var(--ease);
 }
-
-@media (max-width: 767px) {
-  .about-section { padding-bottom: 72px; }
-  .about-intro, .experience-layout, .personal-layout { display: flex; flex-direction: column; }
-  .about-intro > h2 { margin-bottom: 28px; }
-  .bio-copy .bio-lead { font-size: 1.125rem; line-height: 1.7; }
-  .bio-copy p + p { margin-top: 20px; }
-  .experience-layout { margin-top: 40px; gap: 36px; }
-  .experience-feature { width: 100%; padding: 28px; }
-  .experience-feature h3 { font-size: 2rem; margin-block: 20px; }
-  .experience-details { width: 100%; padding-top: 0; }
-  .experience-details article { padding-top: 20px; }
-  .experience-details article + article { margin-top: 28px; }
-  .personal-layout { margin-top: 40px; gap: 32px; }
-  .work-note { padding-left: 20px; }
-  .hobbies { padding-top: 0; }
-  .hobbies h3 { font-size: 1.75rem; margin-bottom: 12px; }
+h3 {
+  font-size: clamp(28px, 2.75vw, 48px);
+  letter-spacing: -.032em;
+  line-height: 1.1;
+  font-weight: 555;
+  text-wrap: balance;
+  padding-right: 1.25em;
+}
+@media (hover: hover) {
+  article:hover svg { transform: rotate(-9deg) translateY(-4px) scale(1.1); }
+}
+@supports (animation-timeline: view()) {
+  .intro, article {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 34%;
+  }
+  @keyframes rise { from { opacity: .35; transform: translateY(34px); } }
+}
+@media (max-width: 1050px) {
+  .site-shell { max-width: none; }
+  .intro { grid-template-columns: 40% 54%; }
+  article { grid-template-columns: 9% 37% 54%; }
+}
+@media (max-width: 800px) {
+  #about { padding-block: 104px 60px; }
+  .site-shell { max-width: 570px; }
+  .intro { display: flex; flex-direction: column; gap: 64px; margin-bottom: 52px; }
+  .intro :deep(.gallery) { width: min(90%, 350px); }
+  .lead { font-size: clamp(22px, 4.6vw, 27px); margin-top: 1em; }
+  article { grid-template-columns: 43px 1fr; align-items: center; gap: 18px; }
+  article svg { width: 43px; }
+  h3 { padding-right: 0; }
+  article > :last-child { grid-column: 1 / -1; }
 }
 </style>
