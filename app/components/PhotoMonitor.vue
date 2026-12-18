@@ -8,6 +8,15 @@ const photos = [
 const index = ref(0)
 let startX = 0
 
+function tilt(event: PointerEvent) {
+  if (event.pointerType !== 'mouse') return
+  const monitor = event.currentTarget as HTMLElement
+  const rect = monitor.getBoundingClientRect()
+  const pitch = (0.5 - (event.clientY - rect.top) / rect.height) * 12
+  const yaw = ((event.clientX - rect.left) / rect.width - 0.5) * 16
+  monitor.style.transform = `perspective(900px) rotateX(${pitch}deg) rotateY(${yaw}deg)`
+}
+
 function advance(direction: number) {
   index.value = (index.value + direction + photos.length) % photos.length
 }
@@ -28,7 +37,7 @@ function release(event: PointerEvent) {
 <template>
   <div role="group" aria-label="Photos of Julian" class="gallery"
     @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)">
-    <div class="monitor">
+    <div class="monitor" @pointermove="tilt" @pointerleave="($event.currentTarget as HTMLElement).style.transform = ''">
       <button type="button" class="screen" aria-label="Next photo"
         @pointerdown="pickUp" @pointerup="release" @click="!$event.detail && advance(1)">
         <img v-for="(photo, i) in photos" :key="photo.file" v-show="i === index"
@@ -53,8 +62,29 @@ function release(event: PointerEvent) {
 </template>
 
 <style scoped>
-.gallery { width: min(100%, 440px); justify-self: center; }
+.gallery { width: min(100%, 440px); justify-self: center; position: relative; isolation: isolate; }
+.gallery::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 20%, transparent), transparent 68%);
+  z-index: -1;
+  pointer-events: none;
+}
+[data-theme="night"] .monitor {
+  background: linear-gradient(140deg, #adc5dd, #5d7287 68%, #4c647b);
+  box-shadow: inset 2px 3px 4px #e5f3ff, inset -3px -4px 6px #132c4270,
+    0 5px 0 #314359, 0 7px 0 #1d3147, 0 24px 30px -10px #03071f61;
+}
+[data-theme="night"] .screen::before {
+  background: linear-gradient(145deg, #31495d, #6d85a0 40%, #c2d4e4 78%);
+  box-shadow: 1px 2px 2px #c2d4e4, -1px -2px 2px #27425a6b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .monitor { transform: none !important; }
+}
 .monitor {
+  transition: transform .55s var(--ease);
   position: relative;
   padding: 8% 8% 0;
   border-radius: 7% / 6%;
@@ -132,6 +162,6 @@ function release(event: PointerEvent) {
 .controls button { margin-inline: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 .controls button:hover { background: var(--line); }
 .controls svg { width: 22px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; fill: none; }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .3s; }
-.on { background: var(--ink); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .3s, width .3s; }
+.on { width: 18px; border-radius: 6px; background: var(--accent); }
 </style>

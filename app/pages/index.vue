@@ -6,7 +6,7 @@ const night = useCookie<boolean>('night', {
 })
 
 useHead(() => ({
-  title: "Julian Seitz - Who am I?",
+  title: "Julian Seitz — Software Developer",
   htmlAttrs: { lang: 'en', 'data-theme': night.value ? 'night' : 'day' },
   meta: [
     {
@@ -16,7 +16,7 @@ useHead(() => ({
     },
     {
       name: "theme-color",
-      content: night.value ? "#061830" : "#91c2ef",
+      content: night.value ? "#03091b" : "#78b5d8",
     },
   ],
   link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
@@ -25,11 +25,11 @@ useHead(() => ({
 
 <template>
   <div id="top">
-    <NavigationBar :night="night" />
+    <NavigationBar />
     <main>
       <HeroSection v-model:night="night" />
       <AboutMeSection />
-      <ContactMeSection />
+      <ContactMeSection :night="night" />
     </main>
   </div>
 </template>

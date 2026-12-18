@@ -9,11 +9,13 @@
 }
 
 :root {
-  --ink: #101314;
-  --page: #f8f9f6;
-  --body: #494e50;
-  --line: #161b1f29;
-  --sky: #86b8e8;
+  --ink: #102339;
+  --page: #edf5fa;
+  --body: #45576c;
+  --line: #0c26432e;
+  --sky: #90c9eb;
+  --accent: #13688b;
+  --subtitle: #183149;
   --gutter: 5vw;
   --measure: min(calc(100% - 2 * var(--gutter)), 1360px);
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -21,11 +23,13 @@
 }
 
 :root[data-theme="night"] {
-  --ink: #f5f7fc;
-  --page: #0c1423;
-  --body: #bdc7d7;
-  --line: #ddecff3a;
-  --sky: #061830;
+  --ink: #f7faff;
+  --page: #050e1c;
+  --body: #adbdd0;
+  --line: #a4c6ec38;
+  --sky: #08162f;
+  --accent: #7ff7da;
+  --subtitle: #e0edf9;
   color-scheme: dark;
 }
 
@@ -38,7 +42,7 @@ html {
   transition: background-color .55s ease, color .4s ease;
 }
 
-::selection { background-color: #ffdc66; color: #101314; }
+::selection { background-color: #85f9e2; color: #101314; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
 img, svg { user-select: none; }

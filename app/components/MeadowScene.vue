@@ -1,111 +1,136 @@
 <script setup lang="ts">
-defineProps<{ wide?: boolean }>()
+import type { MeadowCue } from '~/scene/controls'
+
+const inspecting=defineModel<boolean>('inspecting',{required:true})
+const emit=defineEmits<{ sound:[cue:MeadowCue] }>()
+const props = defineProps<{ night: boolean }>()
+const motion=useSceneMotion()
+const canvas = ref<HTMLCanvasElement>()
+const unavailable = ref(false)
+const ready = ref(false)
+let cleanup: (() => void) | undefined
+let destroyed = false
+onMounted(async () => {
+  const { createMeadow } = await import('~/scene/meadow')
+  if (destroyed) return
+  const element = canvas.value!
+  const scene = createMeadow(element,{
+    invalidate:()=>{ if(!motion.value)resume() },
+    inspect:(open)=>{ inspecting.value=open },
+    sound:(cue)=>emit('sound',cue),
+  })
+  if (!scene) {
+    unavailable.value = true
+    return
+  }
+  const meadow = scene
+  let pointerX = 0, pointerY = 0, x = 0, y = 0, time = 0, previous = 0, frame = 0
+  let night = Number(props.night)
+  let visible = true
+  let resize = true
+  let slowFrames = 0
+  let quality = 1
+
+  function point(event: PointerEvent) {
+    pointerX = event.clientX / window.innerWidth * 2 - 1
+    pointerY = event.clientY / window.innerHeight * 2 - 1
+  }
+  function update(now: number) {
+    if (document.hidden || !visible) return
+    if (resize || now - previous >= 1000 / 60 - 1 || !previous) {
+      const step = previous ? Math.min((now - previous) / 1000, .1) : 0
+      previous = now
+      // On slower GPUs, trade pixel density for smooth motion after sustained frame drops.
+      slowFrames = step > .039 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+      if (slowFrames >= 18 && quality > .7) {
+        slowFrames = 0
+        quality *= .82
+        resize = true
+      }
+      if (resize) {
+        meadow.resize(quality)
+        resize = false
+      }
+      if (!motion.value) {
+        night = Number(props.night)
+        x = y = 0
+      } else {
+        time += step
+        night = props.night ? Math.min(1, night + step * 1.4) : Math.max(0, night - step * 1.4)
+        x += (pointerX - x) * (1 - Math.exp(-step * 3.5))
+        y += (pointerY - y) * (1 - Math.exp(-step * 3.5))
+      }
+      meadow.render(time, night, x, y, !motion.value ? 0 : window.scrollY / window.innerHeight, step, !motion.value, inspecting.value)
+      ready.value = true
+    }
+    if (motion.value) frame = requestAnimationFrame(update)
+  }
+
+  function resume() {
+    cancelAnimationFrame(frame)
+    previous = 0
+    frame = requestAnimationFrame(update)
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = !!entry?.isIntersecting
+    if(!visible)inspecting.value=false
+    resume()
+  })
+  const sizes = new ResizeObserver(() => {
+    resize = true
+    resume()
+  })
+  observer.observe(element)
+  sizes.observe(element)
+  const stop = watch([() => props.night, inspecting,motion], resume)
+  window.addEventListener('pointermove', point, { passive: true })
+  document.addEventListener('visibilitychange', resume)
+
+  resume()
+  cleanup = () => {
+    cancelAnimationFrame(frame)
+    stop()
+    observer.disconnect()
+    sizes.disconnect()
+    window.removeEventListener('pointermove', point)
+    document.removeEventListener('visibilitychange', resume)
+    meadow.dispose()
+  }
+})
+onBeforeUnmount(() => {
+  destroyed = true
+  cleanup?.()
+})
 </script>
 
 <template>
-  <div class="scene" :class="{ meadow: !wide }">
-    <div class="panorama">
-      <div class="landscape">
-        <picture v-for="mode in ['day', 'night']" :key="mode" :class="mode"
-          :style="{ '--landscape': `url(/images/meadow-${mode}.webp)` }">
-          <source v-if="!wide" media="(max-aspect-ratio: 2/3)"
-            :srcset="`/images/portrait-${mode}.webp`" width="852" height="1846" />
-          <img alt="" :src="`/images/meadow-${mode}.webp`" width="1672" height="941"
-            :loading="!wide ? 'eager' : 'lazy'"
-            :fetchpriority="!wide && mode === 'day' ? 'high' : 'low'" />
-        </picture>
-      </div>
-      <span v-for="i in 16" :key="i" class="mote" aria-hidden="true"
-        :style="{ left: (i * 37 % 100) + '%', bottom: (i * 11 % 34) + '%',
-          animationDelay: -i * 2.73 + 's', animationDuration: 7 + (i % 5) + 's' }" />
-      <slot />
-    </div>
+  <LakeScene v-if="unavailable" :night="night" />
+  <div v-else class="meadow">
+    <canvas ref="canvas" :class="{ ready }" tabindex="-1" aria-label="Interactive meadow and computer" />
+    <button type="button" data-part="display" :disabled="!ready" aria-label="Say hi to the computer"
+      aria-description="Type on the screen after waking it. Enter shows a heart. Escape clears the display." />
+    <button type="button" data-part="case" :disabled="!ready" aria-label="Inspect the computer" aria-pressed="false"
+      aria-description="Use the arrow keys to look around. Press Escape to return." />
+    <button type="button" data-part="power" :disabled="!ready" aria-label="Computer power" aria-pressed="true" />
+    <button type="button" data-part="drive" :disabled="!ready" aria-label="Eject floppy disk" aria-pressed="false" />
+    <button type="button" data-part="keyboard" :disabled="!ready" aria-label="Type on the computer" />
+    <button type="button" data-part="mouse" :disabled="!ready" aria-label="Click the computer mouse" />
   </div>
 </template>
 
 <style scoped>
-.scene {
+.meadow { position: absolute; inset: 0; z-index: -1; background: var(--sky); touch-action: pan-y pinch-zoom; user-select:none; }
+canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+.ready { opacity: 1; }
+button { position: absolute; top: 0; left: 0; border-radius: 12%; cursor:inherit; }
+button:focus-visible{ outline-color:#52eaca; box-shadow:0 0 16px 8px #081a2a67; }
+canvas:focus { outline:none; }
+[data-part="mouse"] { touch-action:none; }
+.meadow::after {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  container-type: size;
-  background: var(--sky);
-  transition: background-color .55s;
+  content: '';
+  inset: 82% 0 0;
+  background: linear-gradient(transparent, #02101677);
   pointer-events: none;
-}
-.panorama {
-  /* Keep the artwork and its interactive layer in a single coordinate system. */
-  --width: clamp(100cqw, 169cqh, 128cqw);
-  position: absolute;
-  width: var(--width);
-  aspect-ratio: 1672/941;
-  right: calc((100cqw - var(--width)) * .25);
-  bottom: min(0px, 50cqh - var(--width) * .2814);
-}
-.landscape, picture, img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.night { opacity: 0; transition: opacity .7s ease; }
-[data-theme="night"] .night { opacity: 1; }
-.scene::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 18%;
-  background: linear-gradient(transparent, rgba(10, 20, 7, .42));
-}
-
-.mote {
-  position: absolute;
-  background: #fffadd;
-  width: 3px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: 0 0 5px #fff3ab;
-  opacity: 0;
-  animation: drift linear infinite;
-}
-.mote:nth-of-type(3n) { width: 5px; filter: blur(1.2px); }
-.mote:nth-of-type(2n) { width: 2px; }
-[data-theme="night"] .mote { background: #fff298; box-shadow: 0 0 5px 2px #ffd130, 0 0 16px 5px #ffda4080; }
-@keyframes drift {
-  0% { transform: translate(-2cqw, 3cqh); opacity: 0; }
-  25% { opacity: .85; }
-  55% { transform: translate(3cqw, -5cqh); opacity: .26; }
-  70% { opacity: .72; }
-  100% { transform: translate(7cqw, -13cqh); opacity: 0; }
-}
-
-/* Blend a sky extension above the landscape on tall screens. */
-@container (aspect-ratio < 16/9) {
-  .landscape { mask-image: linear-gradient(transparent, #000 17%); }
-}
-@container (aspect-ratio < 11/10) {
-  .panorama { --width: clamp(128cqw, 116cqh, 210cqw); right: -6cqw; }
-}
-@container (aspect-ratio < 3/4) {
-  .panorama { right: -10cqw; }
-}
-@media (max-aspect-ratio: 2/3) {
-  .meadow .panorama {
-    width: max(100cqw, 46.2cqh);
-    height: clamp(100cqh, 216.67cqw, 110cqh);
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-  .meadow .landscape { mask-image: none; }
-}
-@container (aspect-ratio > 19/10) {
-  .panorama { --width: 190cqh; bottom: -3.5cqh; right: 0; }
-  /* On ultra-wide displays extend just the distant hills, leaving the subject undistorted. */
-  picture::before {
-    content: "";
-    position: absolute;
-    right: 60%;
-    height: 100%;
-    width: calc(100cqw - 60% + 1px);
-    background: var(--landscape) left / 250% 100%;
-  }
-  picture img { clip-path: inset(0 0 0 calc(40% - 1px)); }
 }
 </style>

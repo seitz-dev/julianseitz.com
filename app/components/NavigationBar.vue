@@ -1,6 +1,4 @@
 <script setup lang="ts">
-const props = defineProps<{ night: boolean }>()
-const { playing, toggle } = useMeadowSound(toRef(props, 'night'))
 const scrolled = ref(false)
 
 function updateHeader() {
@@ -26,11 +24,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateHeader))
     </a>
 
     <nav aria-label="Primary navigation">
-      <button class="sound" type="button" aria-label="Ambient sound" :aria-pressed="playing"
-        :title="playing ? 'Mute ambient sound' : 'Play ambient sound'" @click="toggle">
-        <span v-for="n in 6" :key="n" />
-      </button>
-      <a class="bio" href="#about">Bio</a>
+      <a class="bio" href="#about">About</a>
       <a class="pill-link" href="#contact">Contact <OutwardArrow /></a>
     </nav>
   </header>
@@ -55,43 +49,17 @@ header {
 }
 
 .wordmark { display: flex; align-items: center; min-height: 44px; }
-.wordmark svg { width: clamp(44px, 3.8vw, 68px); }
+.wordmark svg { width: clamp(40px, 3.3vw, 62px); }
 nav { display: flex; gap: clamp(22px, 2.6vw, 52px); align-items: center; font-size: clamp(16px, 1.18vw, 22px); }
 
-.sound {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 44px;
-  height: 44px;
-  margin-right: -6px;
+.pill-link {
+  color: var(--ink);
+  background: #ffffff09;
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  font-weight: 500;
+  padding: .74em 1.4em;
 }
-.sound span {
-  width: 2px;
-  height: .45em;
-  border-radius: 4px;
-  background: currentColor;
-  transition: transform .35s var(--ease);
-}
-.sound span:nth-child(2) { height: .95em; animation-delay: -.3s; }
-.sound span:nth-child(3) { height: 1.4em; animation-delay: -.6s; }
-.sound span:nth-child(4) { height: .83em; animation-delay: -.4s; }
-.sound span:nth-child(5) { height: 1.15em; animation-delay: -.2s; }
-.sound span:nth-child(6) { animation-delay: -.5s; }
-.sound[aria-pressed="true"] span {
-  animation-name: play;
-  animation-duration: .74s;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-  color: #067443;
-}
-[data-theme="night"] .sound[aria-pressed="true"] span { color: #89ffab; }
-@keyframes play {
-  0% { transform: scaleY(.45); }
-  48% { transform: scaleY(1.35); }
-  100% { transform: scaleY(.65); }
-}
+.pill-link:hover { background: #ffffff22; }
 
 .bio {
   display: grid;
@@ -99,7 +67,7 @@ nav { display: flex; gap: clamp(22px, 2.6vw, 52px); align-items: center; font-si
   min-height: 44px;
   position: relative;
   letter-spacing: -.018em;
-  font-weight: 550;
+  font-weight: 480;
 }
 .bio::after {
   content: "";
@@ -112,7 +80,6 @@ nav { display: flex; gap: clamp(22px, 2.6vw, 52px); align-items: center; font-si
   transition: transform .35s var(--ease);
 }
 @media (hover: hover) {
-  .sound:hover span { transform: scaleY(1.35); }
   .bio:hover::after { transform: none; }
 }
 
@@ -122,6 +89,5 @@ nav { display: flex; gap: clamp(22px, 2.6vw, 52px); align-items: center; font-si
   nav { font-size: 15px; gap: 18px; }
   .wordmark svg { width: 40px; }
   .pill-link { padding: .76em 1.15em; gap: .4em; }
-  .sound { gap: 2.5px; }
 }
 </style>

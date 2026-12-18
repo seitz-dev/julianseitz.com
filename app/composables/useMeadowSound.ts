@@ -1,3 +1,4 @@
+import type { MeadowCue } from '~/scene/controls'
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 
 // Slowly vary the colour of stereo noise to suggest wind moving through grass.
@@ -93,5 +94,39 @@ export function useMeadowSound(isNight: Ref<boolean>) {
     void ctx.close()
   })
 
-  return { playing, toggle }
+  // Short noise transients and the case resonance share the ambient sound switch.
+  function play(cue:MeadowCue){
+    if(!ctx || !playing.value || document.hidden)return
+    const start=ctx.currentTime
+    if(cue==='brush'){
+      cutoff.setTargetAtTime(isNight.value?890:1240,start,.055)
+      cutoff.setTargetAtTime(isNight.value?410:560,start+.07,.22)
+      return
+    }
+    const drive=cue==='drive'
+    const key=cue==='key'
+    const pitch=drive?420:cue==='mouse'?3100:key?1800:680
+    const duration=drive?.25:.069
+    const samples=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate)
+    const noise=samples.getChannelData(0)
+    for(let i=0;i<noise.length;i++) {
+      const t=i/ctx.sampleRate
+      noise[i]=(Math.random()*2-1)*(Math.exp(-t*102)+
+        (drive?.36+.3*Math.sin(157*t):0)+(t>duration-.03?.67*Math.exp(-(t-duration+.03)*197):0))
+    }
+    const source=new AudioBufferSourceNode(ctx,{buffer:samples})
+    const filter=new BiquadFilterNode(ctx,{type:'bandpass',frequency:pitch*(1+Math.random()*.09),Q:1})
+    const gain=new GainNode(ctx,{gain:drive?1.38:1.65})
+    source.connect(filter).connect(gain).connect(volume)
+    source.start(start)
+    if(cue==='power'){
+      const note=new OscillatorNode(ctx,{frequency:583})
+      const envelope=new GainNode(ctx,{gain:.125})
+      envelope.gain.exponentialRampToValueAtTime(.0001,start+.29)
+      note.connect(envelope).connect(volume)
+      note.start(start)
+      note.stop(start+.3)
+    }
+  }
+  return { playing, toggle, play }
 }

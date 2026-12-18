@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineProps<{ night: boolean }>()
+
 const socials = [
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/julianseitz/' },
   { label: 'GitHub', url: 'https://github.com/julianseitz' },
@@ -25,9 +27,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 
 <template>
   <section id="contact" aria-labelledby="contact-title">
-    <MeadowScene wide>
-      <ComputerFace contact />
-    </MeadowScene>
+    <LakeScene :night="night" contact />
     <div class="contact-copy">
       <SectionTitle id="contact-title">Let's connect.</SectionTitle>
       <p class="description">
@@ -43,7 +43,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
       </div>
 
       <button class="discord" type="button" @click="copyHandle">
-        <img loading="lazy" alt="" src="/transparent.webp" width="48" height="48" />
+        <img loading="lazy" alt="" src="~/assets/icons/discord.svg" width="48" height="48" />
         <span><strong>@{{ handle }}</strong>DM me on Discord</span>
         <span class="copy" aria-live="polite">
           {{ copyLabel }}
@@ -70,20 +70,27 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background-color: var(--sky);
+  background-color: var(--page);
   transition: background-color .55s;
   min-height: max(100svh, 760px);
   display: grid;
   align-items: center;
   padding: 106px var(--gutter) max(28svh, 216px) 9%;
 }
-.contact-copy { max-width: min(45vw, 760px); }
+.contact-copy { max-width: min(45vw, 730px); }
+#contact :deep(.scene) {
+  mask-image: linear-gradient(to bottom, transparent, black 44%);
+}
+#contact :deep(.scene.contact::after) {
+  background: radial-gradient(ellipse 55% 60% at 14% 42%, var(--page) 14%, transparent 94%),
+    linear-gradient(transparent 80%, #030c1a9c);
+}
 .description {
   font-size: clamp(19px, 1.6vw, 28px);
   max-width: 24em;
   margin-top: 1.2em;
   line-height: 1.45;
-  letter-spacing: -.018em;
+  letter-spacing: -.008em;
 }
 .links {
   display: flex;
@@ -106,13 +113,17 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
   text-align: left;
   align-items: center;
   gap: 1em;
-  padding: 16px 0;
+  padding: 14px 16px;
+  background-color: color-mix(in srgb, var(--page) 62%, transparent);
+  backdrop-filter: blur(16px);
+  border-radius: 14px;
   width: min(100%, 24em);
-  border-block: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border: 1px solid var(--line);
   font-size: clamp(14px, 1.03vw, 19px);
   letter-spacing: -.01em;
 }
-.discord img { width: 3em; height: auto; transition: transform .4s var(--ease); }
+.discord img { width: 2.4em; height: auto; transition: transform .4s var(--ease); }
+[data-theme="day"] .discord img { filter: brightness(.23); }
 .discord strong { font-weight: 610; display: block; font-size: 1.22em; }
 .copy { margin-left: auto; display: flex; gap: .55em; align-items: center; font-weight: 520; }
 .copy svg { width: 1.3em; }
@@ -132,24 +143,29 @@ footer {
   text-shadow: 0 1px 6px #10190b80;
 }
 footer a { white-space: nowrap; }
-@media (max-width: 900px), (max-aspect-ratio: 11/10) {
-  #contact { padding: 100px var(--gutter) 78vw; }
-  .contact-copy { max-width: 620px; margin-inline: auto; }
-  #contact :deep(.scene) { top: auto; height: 96vw; }
-  #contact :deep(.panorama) { --width: 170cqw; right: 0; bottom: 0; }
-  #contact :deep(.landscape) { mask-image: linear-gradient(transparent, #000 22%); }
+@media (max-width: 940px), (max-aspect-ratio: 11/10) {
+  #contact {
+    min-height: 100svh;
+    align-items: start;
+    padding: max(100px, 12svh) var(--gutter) max(73vw, 36svh);
+  }
+  .contact-copy { width: 100%; max-width: 570px; margin-inline: auto; }
+  #contact :deep(.scene) { top: auto; height: max(109vw, 62svh); }
+  #contact :deep(.scene.contact::after) {
+    background: linear-gradient(var(--page), transparent 53%, transparent 80%, #030c1aac);
+  }
 }
 @media (max-width: 600px) {
-  .links { gap: 4vw; font-size: 15px; }
+  .links { gap: 4.4vw; font-size: 15px; }
   .links .pill-link { padding: .9em 1.2em; gap: .4em; }
   footer { font-size: 13px; }
   footer p { max-width: 11em; }
   .description { font-size: 18px; }
-  #contact :deep(.scene::after) { height: 27%; background: linear-gradient(transparent, #0a1608ab); }
+  #contact-title { font-size: 13.8vw; }
+  .discord { padding-inline: 12px; gap: .8em; }
 }
 @media (max-width: 400px) {
-  .links { gap: 3.3vw; font-size: 14px; }
-  .links .pill-link { padding-inline: 1em; }
-  #contact-title { font-size: 13.5vw; }
+  .links { gap: 3.25vw; font-size: 14px; }
+  .links .pill-link { padding-inline: .95em; }
 }
 </style>
