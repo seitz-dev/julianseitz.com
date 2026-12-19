@@ -1,19 +1,27 @@
 <script setup lang="ts">
 const scrolled = ref(false)
+const inSpace = ref(false)
+let contact: HTMLElement | null
 
 function updateHeader() {
   scrolled.value = window.scrollY > 32
+  inSpace.value = !!contact && contact.getBoundingClientRect().top <= 38
 }
 
 onMounted(() => {
+  contact = document.getElementById('contact')
   updateHeader()
   window.addEventListener('scroll', updateHeader, { passive: true })
+  window.addEventListener('resize', updateHeader)
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', updateHeader))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateHeader)
+  window.removeEventListener('resize', updateHeader)
+})
 </script>
 
 <template>
-  <header :class="{ scrolled }">
+  <header :class="{ scrolled, 'in-space': inSpace }">
     <a href="#top" class="wordmark" aria-label="Julian Seitz">
       <svg viewBox="0 0 57 36" fill="currentColor" aria-hidden="true">
         <g transform="translate(6 1) skewX(-9)">
@@ -46,6 +54,12 @@ header {
   padding-block: 12px;
   backdrop-filter: blur(22px);
   background-color: color-mix(in srgb, var(--page) 82%, transparent);
+}
+.in-space {
+  --ink: #f6faff;
+  color: var(--ink);
+  background-color: #03061654;
+  backdrop-filter: blur(10px);
 }
 
 .wordmark { display: flex; align-items: center; min-height: 44px; }

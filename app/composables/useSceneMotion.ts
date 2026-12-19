@@ -1,17 +1,16 @@
-export const useSceneMotion = () => useState<boolean>('scene-motion', () => true)
+export function useSceneMotion() {
+  const motion = ref(true)
+  let preference: MediaQueryList
 
-// Both landscapes start live. Only an explicit choice on this site pauses them.
-export function useMotionPreference() {
-  const motion = useSceneMotion()
-  const saved = useCookie<boolean>('scene-motion', {
-    default: () => true,
-    sameSite: 'lax',
-    maxAge: 31536000,
-  })
-  motion.value = saved.value
-  function toggleMotion() {
-    motion.value = !motion.value
-    saved.value = motion.value
+  function update() {
+    motion.value = !preference.matches
   }
-  return { motion, toggleMotion }
+
+  onMounted(() => {
+    preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    update()
+    preference.addEventListener('change', update)
+  })
+  onBeforeUnmount(() => preference.removeEventListener('change', update))
+  return motion
 }

@@ -1,5 +1,5 @@
 import type { MeadowCue } from '~/scene/controls'
-import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
 // Slowly vary the colour of stereo noise to suggest wind moving through grass.
 function breeze(ctx: AudioContext, output: GainNode) {
@@ -46,57 +46,81 @@ function chirp(ctx: AudioContext, output: GainNode, night: boolean) {
 }
 
 export function useMeadowSound(isNight: Ref<boolean>) {
-  const playing = ref(false)
+  const enabled = ref(true)
   let ctx: AudioContext | undefined
-  let volume: GainNode
+  let volume: GainNode | undefined
   let cutoff: AudioParam
   let timer: number | undefined
 
   function call() {
-    if (!ctx || !playing.value || document.hidden) return
+    if (ctx?.state !== 'running' || !volume || !enabled.value || document.hidden) return
     chirp(ctx, volume, isNight.value)
     const interval = isNight.value ? 2500 : 6000
     timer = window.setTimeout(call, interval * (1 + Math.random()))
   }
 
+  // A browser may keep the context suspended until the first user gesture.
+  function unlock() {
+    if (enabled.value && !document.hidden && ctx?.state === 'suspended') {
+      void ctx.resume().catch(() => { /* Retry on the next interaction. */ })
+    }
+  }
+
   function sync() {
     if (!ctx) return
     window.clearTimeout(timer)
-    if (playing.value && !document.hidden) {
-      void ctx.resume().catch(() => { playing.value = false })
-      cutoff.setTargetAtTime(isNight.value ? 410 : 560, ctx.currentTime, 0.5)
-      volume.gain.setTargetAtTime(0.065, ctx.currentTime, 0.25)
-      timer = window.setTimeout(call, 1500)
-    } else {
-      volume.gain.setTargetAtTime(0, ctx.currentTime, 0.04)
-      timer = window.setTimeout(() => ctx?.suspend(), 300)
+    if (!enabled.value || document.hidden) {
+      if (ctx.state === 'running') {
+        volume?.gain.setTargetAtTime(0, ctx.currentTime, 0.04)
+        timer = window.setTimeout(() => ctx?.suspend(), 300)
+      }
+      return
     }
-  }
-
-  function toggle() {
-    if (!window.AudioContext) return
-    if (!ctx) {
-      ctx = new AudioContext()
+    if (ctx.state !== 'running') return unlock()
+    if (!volume) {
       volume = new GainNode(ctx, { gain: 0 })
       volume.connect(ctx.destination)
       cutoff = breeze(ctx, volume)
-      document.addEventListener('visibilitychange', sync)
     }
-    playing.value = !playing.value
+    cutoff.setTargetAtTime(isNight.value ? 410 : 560, ctx.currentTime, 0.5)
+    volume.gain.setTargetAtTime(0.065, ctx.currentTime, 0.25)
+    timer = window.setTimeout(call, 1500)
+  }
+
+  function toggle() {
+    if (!ctx) return
+    enabled.value = !enabled.value
     sync()
   }
 
+  onMounted(() => {
+    if (!window.AudioContext) {
+      enabled.value = false
+      return
+    }
+    ctx = new AudioContext()
+    ctx.onstatechange = () => {
+      if (ctx?.state === 'running') sync()
+    }
+    if (ctx.state === 'running') sync()
+    window.addEventListener('click', unlock)
+    window.addEventListener('keydown', unlock)
+    document.addEventListener('visibilitychange', sync)
+  })
   watch(isNight, sync)
   onBeforeUnmount(() => {
     if (!ctx) return
     window.clearTimeout(timer)
+    window.removeEventListener('click', unlock)
+    window.removeEventListener('keydown', unlock)
     document.removeEventListener('visibilitychange', sync)
+    ctx.onstatechange = null
     void ctx.close()
   })
 
   // Short noise transients and the case resonance share the ambient sound switch.
   function play(cue:MeadowCue){
-    if(!ctx || !playing.value || document.hidden)return
+    if(ctx?.state !== 'running' || !volume || !enabled.value || document.hidden)return
     const start=ctx.currentTime
     if(cue==='brush'){
       cutoff.setTargetAtTime(isNight.value?890:1240,start,.055)
@@ -128,5 +152,5 @@ export function useMeadowSound(isNight: Ref<boolean>) {
       note.stop(start+.3)
     }
   }
-  return { playing, toggle, play }
+  return { enabled, toggle, play }
 }
