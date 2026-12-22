@@ -7,22 +7,13 @@ const photos = [
 
 const index = ref(0)
 const current = computed(() => photos[index.value]!)
-const strip = ref<HTMLElement>()
+const direction = ref(1)
 const viewer = ref<HTMLDialogElement>()
 let touchStart: Touch | undefined
 
-function advance(direction: number) {
-  index.value = (index.value + direction + photos.length) % photos.length
-  if (strip.value?.contains(document.activeElement)) focusPhoto()
-}
-
-function focusPhoto() {
-  strip.value?.querySelectorAll('button')[index.value]?.focus({ preventScroll: true })
-}
-
-function select(i: number) {
-  if (i === index.value) viewer.value?.showModal()
-  else index.value = i
+function advance(step: number) {
+  direction.value = step
+  index.value = (index.value + step + photos.length) % photos.length
 }
 
 function swipe(event: TouchEvent) {
@@ -42,21 +33,32 @@ function swipe(event: TouchEvent) {
     @keydown.left.prevent="advance(-1)" @keydown.right.prevent="advance(1)"
     @touchstart.passive="touchStart = $event.touches.length === 1 ? $event.touches[0] : undefined"
     @touchend="swipe">
-    <div ref="strip" class="strip">
-      <button v-for="(photo, i) in photos" :key="photo.file" type="button"
-        class="panel" :class="[photo.file, { active: index === i }]"
-        :aria-label="(index === i ? 'Enlarge photo' : 'Show photo') + ' of ' + photo.alt"
-        :aria-current="index === i" :aria-haspopup="index === i ? 'dialog' : undefined"
-        @click="select(i)">
-        <img :src="`/images/${photo.file}.webp`" :alt="photo.alt" loading="lazy" draggable="false">
-        <span aria-hidden="true">0{{ i + 1 }}</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5" />
-        </svg>
+    <div class="portrait">
+      <div class="print">
+        <button type="button" class="enlarge" :aria-label="'Enlarge photo of ' + current.alt"
+          aria-haspopup="dialog" @click="viewer?.showModal()">
+          <Transition :name="direction > 0 ? 'forward' : 'reverse'">
+            <span :key="current.file" class="face">
+              <img :src="`/images/${current.file}.webp`" :alt="current.alt" draggable="false">
+            </span>
+          </Transition>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M14 4h6v6m0-6-6.5 6.5M10 20H4v-6m0 6 6.5-6.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" aria-label="Previous photo" @click="advance(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
+      </button>
+      <span aria-live="polite" class="sr-only">{{ current.alt }}, {{ index+1 }} of {{ photos.length }}</span>
+      <div class="track" aria-hidden="true"><i :style="{ translate: index*100+'% 0' }" /></div>
+      <button type="button" aria-label="Next photo" @click="advance(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
       </button>
     </div>
-
-    <dialog ref="viewer" aria-label="Photo viewer" @close="focusPhoto">
+    <dialog ref="viewer" aria-label="Photo viewer">
       <button type="button" class="close" aria-label="Close photo viewer" autofocus @click="viewer?.close()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg>
       </button>
@@ -86,71 +88,75 @@ function swipe(event: TouchEvent) {
   min-width: 0;
   touch-action: pan-y pinch-zoom;
 }
-.strip {
-  display: flex;
-  gap: clamp(7px, 1.8cqw, 14px);
-  aspect-ratio: 1.14;
-  scroll-margin-top: 85px;
-}
-.panel {
-  flex: 1 1 0;
-  scroll-margin-top: 85px;
-  min-width: 0;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: clamp(10px, 2.5cqw, 18px);
-  color: white;
-  background-color: var(--line);
-  transition: flex-grow .7s cubic-bezier(.65, 0, .2, 1);
-}
-.active { flex-grow: 4.6; cursor: zoom-in; }
-.panel:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-img { width: 100%; height: 100%; object-fit: cover; }
-.panel img {
+.portrait { position: relative; aspect-ratio: 4 / 5; }
+/* Let the browser scroll the print, hit target and controls together.
+   Only changing photos animates the two faces. */
+.print {
   position: absolute;
-  top: 0;
-  object-position: var(--focus) center;
-  transition: object-position .72s ease, filter .6s, scale .75s var(--ease);
+  inset: 0;
+  rotate: 4deg;
 }
-/* The café original includes black bands above and below the exposure. */
-.cafe img { height: 122.2%; top: -11.1%; }
-.cafe { --focus: 54%; --edge: 100%; }
-.canada { --focus: 45%; --edge: 77%; }
-.trail { --focus: 42%; --edge: 95%; }
-.panel:not(.active) img {
-  object-position: var(--edge) center;
-  filter: brightness(.78) saturate(.86);
+.enlarge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  color: white;
+  cursor: zoom-in;
+  perspective: 230cqw;
 }
-.panel::after {
+.face {
+  position: absolute;
+  inset: 0;
+  padding: 5.5% 4% 11%;
+  backface-visibility: hidden;
+  border-radius: .6cqw;
+  background: linear-gradient(155deg, #fffbef, #e7dfcf 82%, #c6bdae);
+  box-shadow: inset 0 1px #ffffff87, 0 .34cqw .15cqw #807767,
+    .6cqw 1.3cqw 1.7cqw #0b140993, 2.5cqw 2.8cqw 5cqw #0811087a;
+}
+[data-theme="night"] .face {
+  background: linear-gradient(155deg, #dce7ff, #b4c6e4 75%, #8394ad);
+  box-shadow: inset 0 1px #ffffff87, 0 .34cqw .15cqw #556579,
+    .6cqw 1.3cqw 1.7cqw #0208169c, 2.5cqw 2.8cqw 5cqw #01061193;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 41% 39%;
+}
+.face::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 76%, #080f1c8f);
+  background: linear-gradient(115deg, #fff1, transparent 48%, #57311708);
 }
-.panel span, .panel svg {
-  position: absolute;
-  z-index: 1;
-  bottom: clamp(14px, 3.6cqw, 28px);
+[data-theme="night"] .face::after {
+  background: linear-gradient(115deg, #9dc1ff1a, #143a7921 70%, #0a234b35);
 }
-.panel span {
-  left: clamp(10px, 3.6cqw, 28px);
-  font-size: clamp(13px, 2.3cqw, 17px);
-  line-height: 1;
-  font-weight: 540;
-  font-variant-numeric: tabular-nums;
+.enlarge:focus-visible { outline-offset: -5px; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linejoin: round; stroke-linecap: round; width: 23px; }
+.enlarge svg { position: absolute; right: 8%; top: 7%; filter: drop-shadow(0 1px 4px #000); }
+.track { width: 96px; height: 3px; background: var(--line); }
+.track i { height: 100%; display: block; width: calc(100%/3); background: currentColor; transition: translate .6s var(--ease); }
+.gallery > .controls {
+  margin: max(7cqw, 20px) auto 0;
+  width: fit-content;
+  background: #061729e6;
+  box-shadow: inset 0 1px #ffffff30, 0 4px 15px #020e2329;
+  color: white;
+  --line: #ffffff45;
+  border-radius: 30px;
+  gap: 9px;
 }
-svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
-.panel svg { right: 3.6cqw; opacity: 0; transition: opacity .18s, scale .35s var(--ease); }
-.active svg { opacity: 1; transition-delay: .42s, 0s; }
-@media (max-width: 350px) {
-  .panel { min-width: 44px; }
+.gallery > .controls button:hover { background: var(--line); }
+.forward-enter-active, .reverse-enter-active, .forward-leave-active, .reverse-leave-active {
+  transition: transform .58s cubic-bezier(.42, 0, .25, 1);
 }
-@media (hover: hover) {
-  .panel:hover img { filter: none; scale: 1.035; }
-  .active:hover svg { scale: 1.2; }
-}
-
+.forward-enter-from, .reverse-leave-to { transform: rotateY(180deg); }
+.reverse-enter-from, .forward-leave-to { transform: rotateY(-180deg); }
+.enlarge:has(.forward-enter-active, .reverse-enter-active) svg { visibility: hidden; }
+.full img { width: 100%; height: 100%; object-fit: cover; }
 :global(html:has(#about dialog[open])) { overflow: hidden; }
 dialog {
   --space: max(14px, 3.5vw);

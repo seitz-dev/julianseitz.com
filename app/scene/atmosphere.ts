@@ -12,7 +12,7 @@ import type { MeadowUniforms } from './meadow'
 
 const sky = `
   uniform sampler2D grain;
-  uniform float night, elapsed, aspect;
+  uniform float night, elapsed, aspect, travel;
   uniform vec2 gaze;
   varying vec2 coord;
 
@@ -39,6 +39,7 @@ const sky = `
   }
   void main() {
     vec2 q = coord + gaze*.004;
+    q.y += travel;
     vec2 p = q * vec2(max(.85,aspect),1.);
     float h = smoothstep(.23,1.1,q.y);
     vec3 day = mix(vec3(.81,.893,.978),vec3(.324,.585,.859),pow(h,.68));
@@ -126,10 +127,11 @@ export function pollen(uniforms: MeadowUniforms) {
   )
 }
 
-// Lens blur based on scene depth, with a band of sharp focus from the keys to the case.
+// Soften only the distant ridges in the opening view.
 export const lens = `
   varying vec2 coord;
   uniform sampler2D picture, depth;
+  uniform float travel;
   uniform vec2 pixel;
   uniform mat4 unproject;
   vec3 viewPosition(vec2 uv) {
@@ -154,9 +156,9 @@ export const lens = `
   void main(){
     float raw = texture2D(depth,coord).r;
     float z = .1 * 90. / (90. - raw * 89.9);
-    float near = 7.25*(1.-smoothstep(3.18,4.85,z));
-    float far = 1.46*smoothstep(7.36,10.7,z)*(1.-smoothstep(65.,88.,z));
-    float blur = max(near+far,.61*(1.-smoothstep(65.,88.,z)))/(941.*pixel.y);
+    // The grass is in focus all the way from the keyboard down the hill.
+    float far = 1.46*smoothstep(8.,11.,z)*(1.-smoothstep(65.,88.,z));
+    float blur = far * (1.-smoothstep(.0,.27,travel))/(941.*pixel.y);
     vec3 c = texture2D(picture,coord).rgb;
     vec3 center = viewPosition(coord);
     vec3 normal = normalize(cross(dFdx(center),dFdy(center)));
@@ -164,11 +166,10 @@ export const lens = `
     if(z > 3.95 && z < 8.) shadow=mix(1.,occlusion(center,normal),smoothstep(4.,4.89,z));
     if(blur > 1.){
       float a = 0.;
-      float lod = max(0.,log2(blur*.31));
       for(int i=0;i<20;i++){
         a += 2.39996;
         vec2 delta = pixel*blur*sqrt((float(i)+.5)*.05)*vec2(cos(a),sin(a));
-        c += textureLod(picture,coord+delta,lod).rgb;
+        c += texture2D(picture,coord+delta).rgb;
       }
       c /= 21.;
     } else if (blur > .25) {

@@ -1,176 +1,104 @@
-import {
-  DataTexture,
-  DepthTexture,
-  LinearFilter,LinearMipmapLinearFilter,
-  Mesh,
-  OrthographicCamera,
-  PerspectiveCamera,
-  PlaneGeometry,
-  RedFormat,
-  RepeatWrapping,
-  Scene,
-  ShaderMaterial,
-  SRGBColorSpace,
-  Texture,
-  Vector2,
-  WebGLRenderer,
-  WebGLRenderTarget,
-} from 'three'
-import { createField } from './field'
+import { MathUtils } from 'three'
 import { computer } from './computer'
 import { controls, type MeadowEvents } from './controls'
-import { hillside, plants } from './pasture'
-import { skyDome, lens, pollen } from './atmosphere'
-import { sunlight } from './sunlight'
-import { randomSource } from './drawing'
+import { createMeadowStage } from './meadowStage'
+import { clamp, mix } from './drawing'
 
-function meadowUniforms(light: ReturnType<typeof sunlight>,field: ReturnType<typeof createField>) {
-  const rand = randomSource(41)
-  const grain = new DataTexture(
-    Uint8Array.from({ length: 256 * 256 }, () => rand() * 256),
-    256,
-    256,
-    RedFormat,
-  )
-  grain.wrapS = grain.wrapT = RepeatWrapping
-  grain.magFilter = LinearFilter
-  grain.minFilter = LinearMipmapLinearFilter
-  grain.generateMipmaps = true
-  grain.needsUpdate = true
-  return {
-    ...light.uniforms,
-    mousePosition: {value:new Vector2(1.27,1.58)},
-    windField: {value:field.texture},
-    grain: { value: grain },
-    elapsed: { value: 0 },
-    night: { value: 0 },
-    heart: { value: 0 },
-    aspect: { value: 1 },
-    gaze: { value: new Vector2() },
-  }
-}
-export type MeadowUniforms = ReturnType<typeof meadowUniforms>
+export type { MeadowUniforms } from './meadowStage'
+
+const distance = 6.93
+// The camera finishes above this patch of ground. The gallery scrolls natively.
+const focusY = .32
+const focusZ = 8.45
+const tilt = 1.39
 
 export function createMeadow(canvas: HTMLCanvasElement, events: MeadowEvents) {
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: false })
-  if (!context) return
-  const renderer = new WebGLRenderer({ canvas, context, alpha: false })
-  const scene = new Scene()
-  const camera = new PerspectiveCamera(36, 1, 0.1, 90)
-  const small = window.matchMedia('(max-width: 720px)').matches
-  const light = sunlight(small)
-  const field=createField()
-  const uniforms = meadowUniforms(light,field)
+  const setup = createMeadowStage(canvas)
+  if (!setup) return
+  const stage = setup
+  const { camera, field, uniforms } = stage
   const pc = computer(uniforms)
-  const input=controls(canvas,camera,pc,field,uniforms,events)
-  const {desk} = pc
-  scene.add(
-    desk,
-    hillside(uniforms),
-    plants(uniforms, small, false),
-    plants(uniforms, small, true),
-    skyDome(uniforms),
-    pollen(uniforms),
-  )
-  light.collect(scene)
+  const input = controls(canvas, camera, pc, field, uniforms, events)
+  stage.scene.add(pc.desk)
+  stage.prepare()
 
-  const target = new WebGLRenderTarget(1, 1, {
-    colorSpace: SRGBColorSpace,
-    depthTexture: new DepthTexture(1, 1),
-    samples: small ? 0 : 2,
-    minFilter: LinearMipmapLinearFilter,
-    generateMipmaps: true,
-  })
-  const output = new Scene()
-  const lensCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 2)
-  const pixel = new Vector2()
-  output.add(
-    new Mesh(
-      new PlaneGeometry(2, 2),
-      new ShaderMaterial({
-        uniforms: {
-          picture: { value: target.texture },
-          depth: { value: target.depthTexture },
-          pixel: { value: pixel },
-          unproject: { value: camera.projectionMatrixInverse },
-        },
-        vertexShader: `varying vec2 coord; void main(){coord=uv;gl_Position=vec4(position,1.); }`,
-        fragmentShader: lens,
-      }),
-    ),
-  )
+  let width = 0, height = 0, opening = 0
+  let photoX = 0, photoTop = 0, photoHeight = 0, destination = 0
+  const smooth = MathUtils.smoothstep
+  const anchor = document.querySelector<HTMLElement>('#about .portrait')!
+  const gallery = anchor.parentElement!
+  const about = anchor.closest('section')!
+  const pages = about.querySelector<HTMLElement>('.pages')!
 
-  let width = 0,
-    height = 0
-  let lastZoom=-1
   function resize(quality = 1) {
-    width = canvas.clientWidth
-    height = canvas.clientHeight
-    const ratio =
-      quality * Math.min(2, Math.max(1.18, window.devicePixelRatio), Math.sqrt(2450000 / (width * height)))
-    const w = Math.round(width * ratio)
-    const h = Math.round(height * ratio)
-    renderer.setSize(w, h, false)
-    target.setSize(w, h)
-    pixel.set(1 / w, 1 / h)
-    uniforms.aspect.value = width / height
-    lastZoom=-1
+    const size = stage.resize(quality)
+    width = size.width
+    height = size.height
+    const box = gallery.getBoundingClientRect()
+    photoHeight = anchor.offsetHeight
+    photoX = box.left + pages.scrollLeft + box.width / 2
+    photoTop = box.top - about.getBoundingClientRect().top
+    // Keep framing tied to the stable opening height while phone browser bars retract.
+    opening = about.getBoundingClientRect().top - canvas.closest('main')!.getBoundingClientRect().top
+    destination = opening * (width < 891 ? .75 : 1)
+    about.style.setProperty('--print-center', photoTop + photoHeight / 2 + 'px')
   }
 
-  const gaze = uniforms.gaze.value
-  function render(time:number,dark:number,x:number,y:number,scroll:number,dt:number,reduced:boolean,inspect:boolean){
+  function render(time:number,dark:number,x:number,y:number,scroll:number,dt:number,reduced:boolean,inspect:boolean) {
+    const t = clamp(scroll / destination)
+    const ease = t * t * (3 - 2 * t)
     uniforms.elapsed.value = time
     uniforms.night.value = dark
-    gaze.set(x,-y)
-    const {zoom,orbit}=input.update(dt,reduced,inspect)
-    if(lastZoom!==zoom){
-      const aspect = width / height
-      const portrait = aspect < 1.03
-      const normal = portrait ? Math.max(4.11 / aspect, 7.5) : Math.max(4.104, 6.39 / aspect)
-      const span=normal+(Math.max(3.822,4.12/aspect)-normal)*zoom
-      camera.aspect=aspect
-      camera.fov=(Math.atan(span/13.86)*360)/Math.PI
-      const cx=portrait ? Math.min(.614,.5+.57/(normal*aspect)) : .745
-      const cy=portrait ? .652 : .485
-      camera.setViewOffset(width,height,(.5-cx)*(1-zoom)*width,((.5-cy)*(1-zoom)+.006*zoom)*height,width,height)
-      lastZoom=zoom
-    }
-    const tx=-.26*zoom,ty=1.095-.041*zoom,tz=.34*zoom
-    const radius=6.93-scroll*.35-.68*zoom+.72*Math.abs(orbit.x)+1.38*Math.max(0,orbit.y)
+    uniforms.gaze.value.set(x,-y)
+    uniforms.travel.value = scroll / height
+    const {zoom, orbit} = input.update(dt,reduced,inspect)
+    const aspect = width / opening
+    const portrait = aspect < 1.03
+    const normal = portrait ? Math.max(4.11/aspect,7.5) : Math.max(4.104,6.39/aspect)
+    const span = mix(normal,Math.max(3.822,4.12/aspect),zoom)
+    const startX = portrait ? Math.min(.614,.5+.57/(normal*aspect)) : .745
+    const startY = portrait ? .652 : .485
+    const cx = mix(mix(startX,.5,zoom)*width,photoX,ease)
+    // Ease the framing from the keyboard to the terrain behind the gallery.
+    const arc = Math.sin(Math.PI*t)
+    const yaw = orbit.x * (1-ease)
+    const pitch = mix(orbit.y, tilt, ease) + (portrait ? .22 : .07)*arc
+    const radius = distance + ((portrait ? -.85 : 1.04)*arc)
+      + (-.68*zoom+.72*Math.abs(orbit.x)+1.38*Math.max(0,orbit.y))*(1-ease)
+    const tx = -.26*zoom*(1-ease)
+    const ty = mix(1.095-.041*zoom,focusY,ease)
+    const tz = mix(.34*zoom,focusZ,.68*t+.32*ease) + .19*arc
+    const sine = Math.sin(pitch), cosine = Math.cos(pitch)
+    const projectedY = (z:number, h:number) =>
+      ((ty-h)*cosine+(z-tz)*sine) / Math.max(.1,radius-(z-tz)*cosine+(ty-h)*sine)
+    const key = projectedY(1.65,.12)
+    const paper = projectedY(focusZ-1.125*Math.sin(tilt),focusY+1.125*Math.cos(tilt))
+    const openingLens = opening * distance / span
+    const lens = mix(openingLens, photoHeight * distance / 2.25, ease)
+    const keyY = startY*opening + .975/(distance-1.65)*openingLens - scroll
+    const paperY = opening + photoTop - scroll
+    // A tall phone needs more space between the two objects than a wide display.
+    const fit = MathUtils.clamp((paperY-keyY)/Math.max(.05,paper-key), lens*.85, lens*1.55)
+    const focal = mix(lens,fit,smooth(t,.15,.49)*(1-smooth(t,.65,1)))
+    const follow = mix(keyY-key*focal,paperY-paper*focal,smooth(t,.26,.70))
+    const cy = mix(mix(startY,.494,zoom)*opening-scroll,follow,smooth(t,0,.12))
+    camera.fov = 360 * Math.atan(height / (2 * focal)) / Math.PI
+    camera.setViewOffset(width,height,width/2-cx,height/2-cy,width,height)
     camera.position.set(
-      tx+radius*Math.sin(orbit.x)*Math.cos(orbit.y)+x*.34+.035*Math.sin(time*.48),
-      ty+radius*Math.sin(orbit.y)-y*.129+.014*Math.sin(time*.61),
-      tz+radius*Math.cos(orbit.x)*Math.cos(orbit.y),
+      tx+radius*Math.sin(yaw)*cosine+x*.31+.03*Math.sin(time*.48),
+      ty+radius*sine-y*.129+.014*Math.sin(time*.61),
+      tz+radius*Math.cos(yaw)*cosine,
     )
-    camera.lookAt(tx,ty+scroll*.24,tz)
-    light.draw(renderer,scene)
-    renderer.setRenderTarget(target)
-    renderer.render(scene, camera)
-    renderer.setRenderTarget(null)
-    renderer.render(output, lensCamera)
+    camera.lookAt(tx,ty,tz)
+    stage.paint(1.12+tz)
     input.project(width,height)
   }
+
   function dispose() {
     input.dispose()
-    for (const group of [scene, output]) {
-      group.traverse((object) => {
-        if ('geometry' in object) {
-          const mesh = object as Mesh
-          mesh.geometry.dispose()
-          for (const material of [mesh.material].flat()) {
-            if ('map' in material && material.map instanceof Texture) material.map.dispose()
-            material.dispose()
-          }
-        }
-      })
-    }
-    field.texture.dispose()
-    light.dispose()
     pc.crt.dispose()
     pc.labels.dispose()
-    uniforms.grain.value.dispose()
-    target.dispose()
-    renderer.dispose()
+    stage.dispose()
   }
-  return { resize, render, dispose }
+  return { resize, render, dispose, brush: input.brush, contextLost: stage.contextLost }
 }

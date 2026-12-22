@@ -2,6 +2,7 @@
 const dayStart = 6
 const nightStart = 18
 const night = ref(false)
+
 let clock: number
 
 // Set the palette before the first paint, without using the server's timezone.
@@ -56,7 +57,50 @@ useHead(() => ({
     <main>
       <HeroSection :night="night" />
       <AboutMeSection />
-      <ContactMeSection :night="night" />
     </main>
+    <footer>
+      <div class="site-shell">
+        <p>Julian Seitz © {{ new Date().getFullYear() }}. All rights reserved.</p>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
   </div>
 </template>
+
+<style scoped>
+main {
+  --opening: max(380px, 100svh);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #071b22;
+}
+footer {
+  background: #040816;
+  color: #becde0;
+  font-size: clamp(.8125rem, 1.05vw, 1.1rem);
+}
+footer div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #a4c6ec35;
+  gap: 20px;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  min-height: 44px;
+  color: #f6faff;
+  white-space: nowrap;
+  font-weight: 520;
+}
+footer span { font-size: 1.26em; transition: transform .3s var(--ease); }
+footer a:hover span { transform: translateY(-3px); }
+@media (max-width: 500px) {
+  footer div { padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
+  footer p { max-width: 12em; }
+}
+</style>

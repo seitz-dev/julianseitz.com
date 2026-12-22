@@ -51,6 +51,9 @@ export function controls(canvas: HTMLCanvasElement, camera:PerspectiveCamera, pc
       local.set(x,y,z).applyMatrix4(object.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
       const scale=camera.projectionMatrix.elements[5]!*height*.5/(-local.z)
       local.applyMatrix4(camera.projectionMatrix)
+      const outside = scale <= 0 || Math.abs(local.y) > 1 + h*scale/height || Math.abs(local.x) > 1 + w*scale/width
+      if (element.hidden !== outside) element.hidden = outside
+      if (outside) return
       element.style.transform=`translate3d(${(local.x+1)*width*.5}px,${(1-local.y)*height*.5}px,0) translate(-50%,-50%)`
       const W=Math.max(24,Math.round(w*scale))+'px',H=Math.max(24,Math.round(h*scale))+'px'
       if(element.style.width!==W)element.style.width=W
@@ -304,5 +307,9 @@ export function controls(canvas: HTMLCanvasElement, camera:PerspectiveCamera, pc
     return {orbit,zoom}
   }
 
-  return {update,project,dispose:()=>signal.abort()}
+  function brush(event: PointerEvent) {
+    point(event)
+    field.brush(range.ray, .43)
+  }
+  return {update,project,brush,dispose:()=>signal.abort()}
 }

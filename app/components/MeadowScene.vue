@@ -24,6 +24,8 @@ onMounted(async () => {
     return
   }
   const meadow = scene
+  const main = element.closest('main')!
+  const surface = element.parentElement!
   let pointerX = 0, pointerY = 0, x = 0, y = 0, time = 0, previous = 0, frame = 0
   let night = Number(props.night)
   let visible = true
@@ -31,13 +33,28 @@ onMounted(async () => {
   let slowFrames = 0
   let quality = 1
 
+  let dirty = true
+  let position = 0
+  function lost(event: Event) {
+    event.preventDefault()
+    ready.value = false
+    cancelAnimationFrame(frame)
+  }
+  function scroll() {
+    dirty = true
+    if (inspecting.value && window.scrollY > element.clientHeight*.22) inspecting.value = false
+    if (!motion.value) resume()
+  }
+  window.addEventListener('scroll', scroll, { passive: true })
   function point(event: PointerEvent) {
     pointerX = event.clientX / window.innerWidth * 2 - 1
     pointerY = event.clientY / window.innerHeight * 2 - 1
+    if (motion.value && event.target instanceof Element && event.target.closest('#about') &&
+        !event.target.closest('button, dialog, a')) meadow.brush(event)
   }
   function update(now: number) {
     if (document.hidden || !visible) return
-    if (resize || now - previous >= 1000 / 60 - 1 || !previous) {
+    if (resize || dirty || now - previous >= 1000 / 60 - 1 || !previous) {
       const step = previous ? Math.min((now - previous) / 1000, .1) : 0
       previous = now
       // On slower GPUs, trade pixel density for smooth motion after sustained frame drops.
@@ -46,6 +63,9 @@ onMounted(async () => {
         slowFrames = 0
         quality *= .82
         resize = true
+      }
+      if (resize || dirty) {
+        position = Math.max(0, surface.getBoundingClientRect().top - main.getBoundingClientRect().top)
       }
       if (resize) {
         meadow.resize(quality)
@@ -60,14 +80,16 @@ onMounted(async () => {
         x += (pointerX - x) * (1 - Math.exp(-step * 3.5))
         y += (pointerY - y) * (1 - Math.exp(-step * 3.5))
       }
-      meadow.render(time, night, x, y, !motion.value ? 0 : window.scrollY / window.innerHeight, step, !motion.value, inspecting.value)
-      ready.value = true
+      meadow.render(time, night, x, y, position, step, !motion.value, inspecting.value)
+      dirty = false
+      ready.value = !meadow.contextLost()
     }
     if (motion.value) frame = requestAnimationFrame(update)
   }
 
   function resume() {
     cancelAnimationFrame(frame)
+    if (meadow.contextLost()) return
     previous = 0
     frame = requestAnimationFrame(update)
   }
@@ -82,7 +104,13 @@ onMounted(async () => {
   })
   observer.observe(element)
   sizes.observe(element)
+  sizes.observe(document.querySelector('#about .portrait')!)
+  sizes.observe(document.querySelector('#about .intro')!)
+  sizes.observe(main.querySelector('#about .pages')!)
+  sizes.observe(main)
   const stop = watch([() => props.night, inspecting,motion], resume)
+  element.addEventListener('webglcontextlost', lost)
+  element.addEventListener('webglcontextrestored', resume)
   window.addEventListener('pointermove', point, { passive: true })
   document.addEventListener('visibilitychange', resume)
 
@@ -92,6 +120,9 @@ onMounted(async () => {
     stop()
     observer.disconnect()
     sizes.disconnect()
+    window.removeEventListener('scroll', scroll)
+    element.removeEventListener('webglcontextlost', lost)
+    element.removeEventListener('webglcontextrestored', resume)
     window.removeEventListener('pointermove', point)
     document.removeEventListener('visibilitychange', resume)
     meadow.dispose()
@@ -104,7 +135,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <LakeScene v-if="unavailable" :night="night" />
+  <div v-if="unavailable" class="poster" />
   <div v-else class="meadow">
     <canvas ref="canvas" :class="{ ready }" tabindex="-1" aria-label="Interactive meadow and computer" />
     <button type="button" data-part="display" :disabled="!ready" aria-label="Say hi to the computer"
@@ -119,18 +150,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.meadow { position: absolute; inset: 0; z-index: -1; background: var(--sky); touch-action: pan-y pinch-zoom; user-select:none; }
+.poster { position: absolute; inset: 0 0 auto; height: var(--opening); background: linear-gradient(var(--sky) 62%,#324a35, #071b22); }
+.meadow {
+  --surface: max(var(--opening), 100lvh);
+  position: sticky;
+  top: 0;
+  height: var(--surface);
+  margin-bottom: calc(-1 * var(--surface));
+  overflow: clip; background: var(--sky); touch-action: pan-y pinch-zoom; user-select:none; }
 canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .ready { opacity: 1; }
 button { position: absolute; top: 0; left: 0; border-radius: 12%; cursor:inherit; }
 button:focus-visible{ outline-color:#52eaca; box-shadow:0 0 16px 8px #081a2a67; }
 canvas:focus { outline:none; }
 [data-part="mouse"] { touch-action:none; }
-.meadow::after {
-  position: absolute;
-  content: '';
-  inset: 82% 0 0;
-  background: linear-gradient(transparent, #02101677);
-  pointer-events: none;
-}
 </style>

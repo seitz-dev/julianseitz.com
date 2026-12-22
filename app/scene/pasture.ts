@@ -1,5 +1,5 @@
 import {
-  DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial,
+  Box3, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, Sphere,
 } from 'three'
 import { clamp, noise, randomSource } from './drawing'
 import { hill } from './field'
@@ -8,12 +8,12 @@ import { shadows } from './sunlight'
 import type { MeadowUniforms } from './meadow'
 
 export function hillside(uniforms: MeadowUniforms) {
-  const geometry = new PlaneGeometry(1,1,641,211)
+  const geometry = new PlaneGeometry(1,1,641,340)
   const vertices=geometry.attributes.position!
   // Spend more triangles on the near bank so small bumps don't expose the roots.
   for(let i=0;i<vertices.count;i++){
     const t=.5+vertices.getY(i)
-    const z=7.65-t*16.7-t**3*59
+    const z=27-t*36.05-t**3*59
     const u=vertices.getX(i)*2
     // Fan the edges out beyond both sides of the inspection orbit.
     const x=(u+u**5*5.35)*Math.max(4.7,7-z)
@@ -57,11 +57,18 @@ export function hillside(uniforms: MeadowUniforms) {
 
 function grasses(small:boolean) {
   const base=new PlaneGeometry(1,1,1,small?4:6).translate(0,.5,0)
-  const geometry=new InstancedBufferGeometry()
-  geometry.index=base.index
-  geometry.attributes=base.attributes
-  const origin:number[]=[]
-  const traits:number[]=[]
+  // Cull unseen patches independently in the camera and shadow passes.
+  const patches = new Map<number, { origin: number[], traits: number[] }>()
+  function blade(x: number, z: number, h: number, w: number, angle: number, hue: number) {
+    const key = Math.floor(x / 2.5) + 100 * Math.floor(z / 2.5)
+    let patch = patches.get(key)
+    if (!patch) {
+      patch = { origin: [], traits: [] }
+      patches.set(key, patch)
+    }
+    patch.origin.push(x, hill(x,z)-.022, z)
+    patch.traits.push(h, w, angle, hue)
+  }
   const rand=randomSource(6205)
   const tufts=small?9000:17800
   const span=small?1.42:1.67
@@ -98,19 +105,41 @@ function grasses(small:boolean) {
       const height=Math.max(.056,growth*(.65+rand()*.71)*(high?1.76:1))*clearing*(1-horizon*horizon)*(x>1.15?1.26:1)
       const width=(.0058+rand()**1.65*.018)*(high?.63:1)*(1-horizon*.41)
       const hue=high?1.24:clamp(warmth+(rand()-.5)*.48)
-      origin.push(x,hill(x,z)-.022,z)
-      traits.push(height,width,fan+(rand()-.5)*5.6,hue)
+      blade(x,z,height,width,fan+(rand()-.5)*5.6,hue)
     }
   }
   for(const [x,z,h] of [[2.28,-3.08,.778],[2.39,-3.16,.664],[2.29,-2.88,.693],[2.33,-2.83,.633],
     [2.1,-2.77,.46],[-2.31,-3.14,.247],[-3.96,-2.48,.272],[-2.12,3.27,.436],[-2.21,3.18,.347]] as const){
-    origin.push(x,hill(x,z)-.02,z)
-    traits.push(h,.014+rand()*.009,1.49+rand()*1.42,.4+.39*rand())
+    blade(x,z,h,.014+rand()*.009,1.49+rand()*1.42,.4+.39*rand())
   }
-  geometry.setAttribute('origin',new InstancedBufferAttribute(new Float32Array(origin),3))
-  geometry.setAttribute('traits',new InstancedBufferAttribute(new Float32Array(traits),4))
-  geometry.instanceCount=origin.length/3
-  return geometry
+  // Continue the same wind field beyond the original camera position.
+  const extension = small ? 16900 : 29800
+  for (let i=0; i<extension; i++) {
+    const x = (rand()-.65)*(small ? 8 : 11)
+    const z = 1.75 + rand()*15.15
+    // The opening view has less coverage along its left edge when seen from above.
+    const start = 3.4 - 1.65*clamp(-x-1.85)
+    if (z < start || (Math.abs(x)<1.6 && z < start + rand()*1.3)) continue
+    const growth = .158+.055*noise(x*3,z*3)+.046*noise(x,z)
+    const fan = rand()*6.28
+    const tint = .51+.19*noise(x*1.8,z*1.5)
+    for(let j=0;j<6;j++){
+      const px=x+.14*(rand()-.5), pz=z+.14*(rand()-.5)
+      blade(px,pz,growth*(.55+rand()*.84),.009+.017*rand(),fan+rand()*5,clamp(tint+.46*(rand()-.5)))
+    }
+  }
+  return Array.from(patches.values(), ({ origin, traits }) => {
+    const patch = new InstancedBufferGeometry()
+    patch.index = base.index
+    patch.attributes = { ...base.attributes }
+    const roots = new InstancedBufferAttribute(new Float32Array(origin), 3)
+    patch.setAttribute('origin', roots)
+    patch.setAttribute('traits', new InstancedBufferAttribute(new Float32Array(traits), 4))
+    patch.instanceCount = roots.count
+    patch.boundingSphere = new Box3().setFromBufferAttribute(roots).getBoundingSphere(new Sphere())
+    patch.boundingSphere.radius += .9 // room for the longest stalks to bend
+    return patch
+  })
 }
 
 // Bend the whole culm along an arc rather than sliding all its points sideways.
@@ -136,7 +165,7 @@ const plantVertex=`
     vec2 root=origin.xz;
     float phase=seed+elapsed*3.24;
     float wind=gust(root)+.061*sin(phase+root.y*15.);
-    vec2 wake=(texture2D(windField,(root+vec2(10.5,5.))/vec2(15.,10.)).rg*255.-128.)/127.;
+    vec2 wake=(texture2D(windField,(root+vec2(10.5,5.))/vec2(15.,25.)).rg*255.-128.)/127.;
     float t=min(position.y,1.);
     ambient=1.;
     gloss=0.;
@@ -247,14 +276,20 @@ const plantColor=shadows+`
 
 export function plants(uniforms:MeadowUniforms,small:boolean,flower:boolean) {
   const defines=flower?{FLOWER:1}:{}
-  const mesh=new Mesh(flower?wildflowers():grasses(small),new ShaderMaterial({
+  const material=new ShaderMaterial({
     uniforms,defines,side:DoubleSide,vertexShader:plantVertex,fragmentShader:plantColor,
-  }))
-  mesh.frustumCulled=false
-  mesh.castShadow=true
-  mesh.customDepthMaterial=new ShaderMaterial({
+  })
+  const depth=new ShaderMaterial({
     uniforms,defines,side:DoubleSide,colorWrite:false,vertexShader:plantVertex,
     fragmentShader:`void main(){gl_FragColor=vec4(1.);}`,
   })
-  return mesh
+  const group = new Group()
+  for (const geometry of flower ? [wildflowers()] : grasses(small)) {
+    const mesh = new Mesh(geometry, material)
+    mesh.frustumCulled = !flower
+    mesh.castShadow = true
+    mesh.customDepthMaterial = depth
+    group.add(mesh)
+  }
+  return group
 }

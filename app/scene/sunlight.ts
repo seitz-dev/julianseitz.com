@@ -37,7 +37,13 @@ export function sunlight(small: boolean) {
       texel: {value:1/size},
     },
     collect,
-    draw(renderer: WebGLRenderer, scene: Scene) {
+    draw(renderer: WebGLRenderer, scene: Scene, focus: number) {
+      // Follow the moving camera with a single directional shadow map.
+      center.z = focus
+      camera.position.copy(center).addScaledVector(sun,8)
+      camera.lookAt(center)
+      camera.updateMatrixWorld()
+      matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
       for(const caster of casters) caster.mesh.material = caster.depth
       renderer.setRenderTarget(target)
       renderer.render(scene,camera)

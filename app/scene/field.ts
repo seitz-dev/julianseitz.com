@@ -14,6 +14,10 @@ export function hill(x:number,z:number) {
   const crest=.705+.20*x-.058*Math.max(0,x+1.1)-.159*Math.max(0,x-3.24)+.021*noise(x*1.6,z*.7)+.028*noise(x*.49,z)
   const bank=mix(footprint,crest,ramp(-.35,-3.66,z))
   const close=bank+.036*noise(x*1.72+8,z*1.36)*ramp(.9,2.38,Math.abs(x)+.25*z)
+  if (z > 3.5) {
+    const ground = -.04 + .12*noise(.3*x,.33*z) + .026*noise(1.7*x,1.1*z)
+    return mix(close,ground,ramp(3.5,5.5,z))
+  }
   if(z>=-3.55)return close
   const d=-z
   // A series of overlapping swells, with a slightly higher ridge in the distance.
@@ -25,8 +29,8 @@ export function hill(x:number,z:number) {
 
 /** A small damped spring grid stores the wake of a brush through the grass. */
 export function createField() {
-  const nx=192,nz=128
-  const height=10,width=15
+  const nx=192,nz=320
+  const height=25,width=15
   const data=new Uint8Array(nx*nz*2).fill(128)
   const texture=new DataTexture(data,nx,nz,RGFormat)
   const offset=new Float32Array(data.length)

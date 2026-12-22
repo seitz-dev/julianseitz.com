@@ -4,6 +4,22 @@ const inspecting = ref(false)
 const { enabled, toggle, play } = useMeadowSound(toRef(props, 'night'))
 const soundAction = computed(() => enabled.value ? 'Mute sound' : 'Unmute sound')
 
+const discord = 'rageave'
+const copyStatus = ref('')
+let resetCopy: ReturnType<typeof setTimeout>
+
+async function copyDiscord() {
+  clearTimeout(resetCopy)
+  try {
+    await navigator.clipboard.writeText(discord)
+    copyStatus.value = 'Copied!'
+  } catch {
+    copyStatus.value = 'Discord'
+  }
+  resetCopy = setTimeout(() => { copyStatus.value = '' }, 2600)
+}
+onBeforeUnmount(() => clearTimeout(resetCopy))
+
 function escape(event: KeyboardEvent) {
   if (event.key === 'Escape') inspecting.value = false
 }
@@ -12,8 +28,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', escape))
 </script>
 
 <template>
+  <MeadowScene :night="night" v-model:inspecting="inspecting" @sound="play" />
   <section aria-labelledby="hero-title" class="hero">
-    <MeadowScene :night="night" v-model:inspecting="inspecting" @sound="play" />
 
     <div class="intro" :inert="inspecting">
       <h1 id="hero-title">Julian Seitz<span>.</span></h1>
@@ -25,6 +41,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', escape))
         <a href="https://www.linkedin.com/in/julianseitz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <img src="~/assets/icons/linkedin.svg" alt="" />
         </a>
+        <a href="https://www.youtube.com/@average-dev" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M23.5 6.2a3 3 0 0 0-2.12-2.13C19.51 3.56 12 3.56 12 3.56s-7.51 0-9.38.51A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12c0 1.94.17 3.88.5 5.8a3 3 0 0 0 2.12 2.13c1.87.51 9.38.51 9.38.51s7.51 0 9.38-.51a3 3 0 0 0 2.12-2.13 33.9 33.9 0 0 0 0-11.6ZM9.6 15.6V8.4l6.26 3.6Z" />
+          </svg>
+        </a>
+        <div class="discord">
+          <button type="button" :aria-label="'Copy Discord username @' + discord" @click="copyDiscord">
+            <img src="~/assets/icons/discord.svg" alt="" />
+          </button>
+          <span class="handle" role="status" :class="{ visible: copyStatus }">
+            {{ copyStatus || 'Copy' }} @{{ discord }}
+          </span>
+        </div>
         <a href="mailto:me@julianseitz.com" aria-label="Email Julian">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <rect x="1.75" y="4.4" width="20.5" height="15.2" rx="3" />
@@ -63,12 +92,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', escape))
 .hero {
   position: relative;
   isolation: isolate;
-  height: 100svh;
-  min-height: 380px;
+  z-index: 1;
+  height: var(--opening);
+  pointer-events: none;
   overflow: hidden;
   container-type: size;
 }
 .intro {
+  pointer-events: auto;
   position: absolute;
   left: 8.2%;
   top: 38%;
@@ -105,7 +136,7 @@ p {
   font-size: clamp(24px, 1.84vw, 38px);
   animation: arrive .85s .16s var(--ease) backwards;
 }
-.socials a {
+.socials a, .discord button {
   width: max(1.68em, 44px);
   height: max(1.68em, 44px);
   display: grid;
@@ -116,6 +147,30 @@ p {
 .socials a:nth-child(2) img { width: .84em; height: .84em; }
 .socials svg { width: 1.1em; height: 1.1em; }
 [data-theme="day"] .socials img { filter: brightness(0) saturate(100%) invert(9%) sepia(35%) saturate(1004%) hue-rotate(170deg); }
+
+.discord { position: relative; }
+.discord img { width: 1.13em; height: 1.13em; }
+.handle {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  width: max-content;
+  translate: -50% -4px;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--page);
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s, translate .28s var(--ease);
+}
+.handle.visible, .discord button:focus-visible + .handle { opacity: 1; translate: -50% 0; }
+.handle.visible { pointer-events: auto; user-select: text; }
+@media (hover: hover) {
+  .discord:hover .handle { opacity: 1; translate: -50% 0; }
+}
 
 .hero-footer {
   position: absolute;
@@ -141,7 +196,7 @@ p {
 .hero-footer svg { width: 46%; transition: transform .4s var(--ease); }
 
 @media (hover: hover) {
-  .socials a:hover { transform: translateY(-4px); opacity: .78; }
+  .socials a:hover, .discord button:hover { transform: translateY(-4px); opacity: .78; }
   .hero-footer > :hover { background: #13253992; }
   .scroll:hover svg { transform: translateY(3px); }
 }
